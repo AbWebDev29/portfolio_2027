@@ -10,7 +10,7 @@ input[type=checkbox]{width:auto}
 .top nav{display:flex;gap:6px;flex-wrap:wrap;flex:1}
 main{max-width:1100px;margin:0 auto;padding:24px 20px 80px}
 .editor{display:grid;grid-template-columns:260px 1fr;gap:24px;align-items:start}
-.editor:has(> .form:only-child){grid-template-columns:1fr}
+
 aside{display:grid;gap:6px}
 .row{text-align:left}.row.on{border-color:var(--accent)}.row em{color:var(--mut)}
 .form{display:grid;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
@@ -20,3 +20,17 @@ label{display:grid;gap:6px}label span{font-weight:700}label small{font-weight:40
 .login{max-width:340px;margin:12vh auto;display:grid;gap:12px;padding:0 20px}
 .status{padding:40px;text-align:center}.mut{color:var(--mut)}.err{color:#ff8c8c}
 @media(max-width:800px){.editor{grid-template-columns:1fr}}
+.ok{color:#6ee7a0}
+.editor.single{grid-template-columns:1fr}
+.rowwrap{display:flex;gap:4px;align-items:stretch}.rowwrap .row{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rowwrap.on .row{border-color:var(--accent)}
+.mv{display:flex;flex-direction:column;gap:2px}.mv button{padding:0 8px;font-size:11px;line-height:1.2;flex:1}
+button:disabled{opacity:.5;cursor:default}
+label.inline{display:flex;align-items:center;gap:10px}
+.new{background:var(--accent);color:#05060c;border:0;font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin:18px 0 28px}
+.stat{display:grid;gap:4px;text-align:left;padding:16px}.stat b{font-size:28px}.stat .ico{font-size:20px}
+.msg{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:10px}.msg p{margin:6px 0 0;white-space:pre-wrap}.msg small{color:var(--mut);margin-left:8px}
+.imgfield{display:grid;gap:8px}
+h2{margin:0 0 16px}
+a{color:var(--accent)}

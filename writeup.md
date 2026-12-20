@@ -1,13 +1,14 @@
 # Write-Up & Decisions
 
 ## Current State
-Monorepo scaffolded (untested: no install or build run yet). Site renders all sections from Supabase; admin edits every table, uploads images and reads the contact inbox. Visuals are a plain starter, not yet the full artifact design.
+Site and admin run locally against Supabase; sections render and CRUD/image upload work (user-confirmed). Perf and security passes applied. Not yet deployed. Next: new UI designs, DB completion, deployment.
 
 ## Architecture Decisions
 - **2026-12-20 Decision:** Monorepo with `apps/site`, `apps/admin`, `packages/shared`, Vite + React + TS — *Why:* two independent deploys, shared types.
 - **2026-12-20 Decision:** Supabase (Postgres + Auth + Storage) as backend, no custom server — *Why:* nothing to host, RLS enforces access, already in her stack; trade-off: vendor lock-in.
 - **2026-12-20 Decision:** Admin is a separate app/URL, noindex, email+password login; authorization = row in `public.admins` checked by `public.is_admin()` in RLS — *Why:* a leaked anon key cannot write.
 - **2026-12-20 Decision:** Admin forms are config-driven (`apps/admin/src/resources.ts`) — *Why:* new field/table needs config, not a new screen.
+- **2026-12-20 Decision:** Site re-fetches content on tab refocus (30 s stale window), no Supabase Realtime — *Why:* admin edits show up without a manual reload at near-zero complexity; Realtime would need table publication setup.
 - **Design source:** https://claude.ai/artifact/C3NKxUT2zu2iPPB7an76Fa (black theme, blue accents; Playfair Display, Manrope, JetBrains Mono).
 
 ## Data & Pipeline Contract
@@ -21,8 +22,11 @@ Monorepo scaffolded (untested: no install or build run yet). Site renders all se
 n/a (website project)
 
 ## Known Bugs & Gotchas
-- Nothing has been built or run yet; first `npm run typecheck` may surface errors.
-- Deps use `latest`; pin after the first working install.
+- Env var is `VITE_SUPABASE_PUBLISHABLE_KEY` (code also accepts `VITE_SUPABASE_ANON_KEY`); optional `VITE_SITE_URL` for the admin link.
+- Admin client allows 10 MB image picks but the `media` bucket caps at 5 MB (`schema.sql`); WebP conversion usually gets under 5 MB, otherwise the upload errors. Align the client limit to 5 MB.
+- Claude's Linux sandbox cannot run `vite`/`tsc` here (node_modules holds macOS binaries, registry blocked); verify locally with `npm run typecheck` and `npm run build`.
+- Marquee loops need at least ~2 screens of items to scroll; very short lists will sit still.
+- Deps pinned to lockfile versions (2026-12-20); contact form has honeypot + DB throttle (20 msgs/hour global); `media` bucket limited to 5 MB images.
 - Disable public signups in Supabase, or anyone can create an auth user (they still cannot write, since RLS needs an `admins` row).
 - The 12th-standard entry from the old design had no data; add it in admin.
 - Contact form posts to `messages`; no email notification yet.

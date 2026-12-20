@@ -4,14 +4,21 @@
 - [ ] None
 
 ## To Do (Next 1–3)
-- [ ] Setup (README.md): create Supabase project, run `supabase/schema.sql` then `seed.sql`, create admin user, insert into `admins`, disable public signups, fill root `.env`
-- [ ] Run `npm install`, `npm run typecheck`, `npm run dev:site` / `dev:admin`; fix any errors, then pin `latest` versions in package.json files
-- [ ] Port artifact visuals into `apps/site/src/App.tsx` (climber timelines, stacked 3D project cards, polaroid cert carousel, skills master-detail); add 12th-standard entry via admin
+- [ ] Frontend: implement the new UI designs in `apps/site/src` (user to supply designs); polish admin UI as needed
+- [ ] Complete the DB: add the 12th-standard entry and any missing content via admin; review tables/columns in `supabase/schema.sql` + `packages/shared/src/index.ts` + `apps/admin/src/resources.ts` together
+- [ ] Deployment: choose host for site + admin, set env vars, put it in the same region as Supabase, set `VITE_SITE_URL`, check cache headers
+
+## Deferred (do at deployment)
+- [ ] Before going live: change admin password, disable public signups in Supabase, confirm backups/PITR, delete `_to_delete/`, re-run `supabase/schema.sql`, run `npm install && npm run typecheck && npm run build` (user: keep as-is until deployment)
 
 ## Blocked
 - [ ] None
 
 ## Done (Recent — Keep Last 10 Only)
+- [x] [2026-12-20] Ran site + admin locally: sections render from Supabase, CRUD/upload work (user-confirmed)
+- [x] [2026-12-20] Perf pass: skeleton + retry, shared fetch with refetch on tab focus, named columns, 10s timeout, WebP upload, optimistic reorder, inbox cap
+- [x] [2026-12-20] Security pass (separate session): ErrorBoundary, contact honeypot + DB throttle, pinned deps, removed prefilled admin login, 5 MB media limit
+- [x] [2026-12-20] Built full site (hero, marquees, skills, climber timelines, stacked project cards, polaroid certs, contact) and admin (login, overview, CRUD, reorder, duplicate, image upload, inbox); typecheck clean
 - [x] [2026-12-20] Initialized 4-file session handoff setup
 - [x] [2026-12-20] Approved Supabase + monorepo plan
 - [x] [2026-12-20] Scaffolded monorepo, Supabase schema/RLS/seed, site + admin starters (not yet installed or run)

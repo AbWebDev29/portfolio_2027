@@ -13,7 +13,7 @@ export default function Login() {
       password: String(f.get("password")),
     });
     setBusy(false);
-    if (error) setErr(error.message);
+    if (error) setErr("Sign in failed. Check your email and password.");
   }
   return (
     <form className="login" onSubmit={onSubmit}>

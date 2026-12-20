@@ -10,7 +10,7 @@
 2. Auth → Providers → Email: **disable "Allow new users to sign up"** (after creating yourself below).
 3. Auth → Users → Add user (your email + password). Then run:
    `insert into public.admins (user_id) select id from auth.users where email = 'YOUR_EMAIL';`
-4. `cp .env.example .env` and fill the URL + anon key.
+4. `cp .env.example .env` and fill the URL + publishable key.
 5. `npm install`, then `npm run dev:site` (port 5173) and `npm run dev:admin` (port 5174).
 6. Deps use `latest`; after a working install run `npm ls --depth=0` and pin versions in each package.json.
 # portfolio_2027

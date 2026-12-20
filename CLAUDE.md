@@ -30,8 +30,9 @@
 ## Hard Conventions
 - Content lives in the DB; never hardcode projects, certs, skills or timeline entries in components.
 - New content field = update `supabase/schema.sql`, `packages/shared/src/index.ts`, `apps/admin/src/resources.ts`, and the site component together.
-- Use only the anon key in the frontend; never ship `service_role`. Writes are enforced by RLS via `public.is_admin()`.
+- Use only the publishable (anon) key in the frontend; never ship `service_role`. Writes are enforced by RLS via `public.is_admin()`.
 - Render DB text as plain text (no `dangerouslySetInnerHTML`); validate URLs with `safeUrl` before rendering links.
+- Images: bucket `media` caps at 5 MB; admin converts uploads to WebP (max 1600 px) before upload.
 - Secrets stay in root `.env` (git-ignored). Keep diffs minimal.
 
 ## Session Handoff

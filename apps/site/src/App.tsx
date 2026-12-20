@@ -1,184 +1,184 @@
-import { useState, type FormEvent, type ReactNode } from "react";
-import type { Content, TimelineEntry, TimelineKind } from "@portfolio/shared";
-import { supabase } from "./lib/supabase";
+import type { ReactNode } from "react";
+import type { Content, TimelineKind } from "@portfolio/shared";
+import { safeUrl, useReveal, useScrollProgress, useScrollSpy, useTyper } from "./lib/hooks";
 import { useContent } from "./lib/useContent";
+import Tilt from "./components/Tilt";
+import Marquee from "./components/Marquee";
+import Skills from "./components/Skills";
+import Timeline from "./components/Timeline";
+import Projects from "./components/Projects";
+import Certs from "./components/Certs";
+import Contact from "./components/Contact";
 
-const safeUrl = (u: string) => (/^https?:\/\//i.test(u) ? u : null);
-
-const NAV = ["about", "skills", "education", "experience", "leadership", "projects", "certs", "contact"] as const;
-const LABEL: Record<(typeof NAV)[number], string> = {
-  about: "About", skills: "Skills", education: "Education", experience: "Experience",
-  leadership: "Leadership", projects: "Projects", certs: "Certifications", contact: "Contact",
-};
-
-function Section({ id, kicker, title, children }: { id: string; kicker: string; title: string; children: ReactNode }) {
+function Section({ id, kicker, title, intro, children }: {
+  id: string; kicker: string; title: ReactNode; intro?: string; children: ReactNode;
+}) {
   return (
     <section id={id}>
       <div className="wrap">
-        <div className="kick">{kicker}</div>
-        <h2>{title}</h2>
+        <div className="sechead reveal">
+          <div className="kick">{kicker}</div>
+          <h2>{title}</h2>
+          {intro && <p className="intro">{intro}</p>}
+        </div>
         {children}
       </div>
     </section>
   );
 }
 
-function Timeline({ items, kind }: { items: TimelineEntry[]; kind: TimelineKind }) {
-  const rows = items.filter((i) => i.kind === kind);
-  if (!rows.length) return <p className="mut">Nothing here yet.</p>;
-  return (
-    <div className="tl">
-      {rows.map((t) => (
-        <article className="card" key={t.id}>
-          <small>{t.date_label}</small>
-          <h3>{t.title}</h3>
-          <div className="co">{t.org}</div>
-          <ul>{t.bullets.map((b, i) => <li key={i}>{b}</li>)}</ul>
-        </article>
-      ))}
-    </div>
-  );
-}
+const Icon = {
+  github: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" /></svg>,
+  linkedin: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" /></svg>,
+  mail: <svg className="s" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>,
+};
 
-function ContactForm() {
-  const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
-  async function onSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const f = new FormData(e.currentTarget);
-    setState("sending");
-    const { error } = await supabase.from("messages").insert({
-      name: String(f.get("name") ?? "").trim(),
-      email: String(f.get("email") ?? "").trim(),
-      body: String(f.get("body") ?? "").trim(),
-    });
-    if (error) return setState("error");
-    e.currentTarget.reset();
-    setState("sent");
-  }
-  return (
-    <form className="card" onSubmit={onSubmit}>
-      <h3>Send a message</h3>
-      <input name="name" placeholder="Your name" required maxLength={120} />
-      <input name="email" type="email" placeholder="Your email" required maxLength={254} />
-      <textarea name="body" placeholder="What would you like to build?" required maxLength={5000} />
-      <button className="btn p" disabled={state === "sending"}>
-        {state === "sending" ? "Sending…" : "Send message"}
-      </button>
-      {state === "sent" && <p className="mut">Thanks, message received.</p>}
-      {state === "error" && <p className="err">Could not send. Try email instead.</p>}
-    </form>
-  );
-}
+const SECTION_META: Record<TimelineKind, { id: string; kicker: string; title: ReactNode; intro?: string }> = {
+  education: { id: "education", kicker: "Education", title: <>Where I <em>study</em></>, intro: "Scroll down: the line fills and the climber moves from stage to stage." },
+  experience: { id: "experience", kicker: "Work", title: <em>Experience</em> },
+  leadership: { id: "leadership", kicker: "Leadership & volunteering", title: <em>Leadership</em> },
+};
+const LABEL: Record<string, string> = {
+  about: "About", skills: "Skills", education: "Education", experience: "Experience",
+  leadership: "Leadership", projects: "Projects", certs: "Certifications", contact: "Contact",
+};
 
 function Page({ c }: { c: Content }) {
   const p = c.profile;
+  const role = useTyper(p?.roles ?? []);
+  const kinds = (["education", "experience", "leadership"] as TimelineKind[]).filter((k) => c.timeline.some((t) => t.kind === k));
+  const ids = [
+    "about",
+    ...(c.skillGroups.length ? ["skills"] : []),
+    ...kinds,
+    ...(c.projects.length ? ["projects"] : []),
+    ...(c.certifications.length ? ["certs"] : []),
+    "contact",
+  ];
+  const active = useScrollSpy(ids);
+  const showTop = useScrollProgress();
+  useReveal(c);
+
+  const skillChips = c.skillGroups.flatMap((g) => g.skills);
+  const row = (mod: 0 | 1) => skillChips.filter((_, i) => i % 2 === mod).map((s) => <span key={s + mod}>{s}</span>);
+  const gh = safeUrl(p?.github_url), li = safeUrl(p?.linkedin_url);
+
   return (
     <>
+      <div className="grain" aria-hidden="true" />
+      <div className="bar" aria-hidden="true" />
+
       <nav>
-        <a className="logo" href="#top">anvi<span>.</span>dev</a>
-        <div className="links">
-          {NAV.map((n) => <a key={n} href={`#${n}`}>{LABEL[n]}</a>)}
+        <div className="navin">
+          <a className="logo" href="#top">anvi<span>.</span>dev</a>
+          <div className="links">
+            {ids.map((id) => <a key={id} href={`#${id}`} className={active === id ? "act" : ""}>{LABEL[id]}</a>)}
+          </div>
         </div>
       </nav>
 
       <header className="hero" id="top">
-        <div className="wrap">
+        <div className="wrap hgrid">
           {p?.open_to_text && <span className="badge"><b />{p.open_to_text}</span>}
-          <h1>Hi, I’m<br /><em>{p?.name ?? "Anvi Bansal"}</em></h1>
-          {p && p.roles.length > 0 && <div className="role">{p.roles.join(" · ")}</div>}
+          <h1>Hi, I’m<br /><em>{p?.name || "Anvi Bansal"}</em></h1>
+          <div className="role">{role}</div>
           {p?.hero_blurb && <p className="lead">{p.hero_blurb}</p>}
           <div className="btns">
             <a className="btn p" href="#projects">View projects →</a>
             <a className="btn" href="#contact">Let’s talk</a>
           </div>
+          <div className="socials">
+            {gh && <a href={gh} aria-label="GitHub" rel="noopener noreferrer">{Icon.github}</a>}
+            {li && <a href={li} aria-label="LinkedIn" rel="noopener noreferrer">{Icon.linkedin}</a>}
+            {p?.email && <a href={`mailto:${p.email}`} aria-label="Email">{Icon.mail}</a>}
+          </div>
         </div>
+        <div className="scrollhint" aria-hidden="true"><i />Scroll</div>
       </header>
 
-      <Section id="about" kicker="About" title="The short story">
-        <div className="card"><p className="summary">{p?.summary}</p></div>
-        <h3 className="sub">Relevant coursework</h3>
-        <div className="chips">{c.courses.map((x) => <span className="chip" key={x.id}>{x.name}</span>)}</div>
-      </Section>
+      {skillChips.length > 0 && (
+        <section id="skills-strip" className="strip" aria-hidden="true">
+          <Marquee items={row(0)} speed={0.7} dir={1} />
+          <Marquee items={row(1)} speed={0.55} dir={-1} />
+        </section>
+      )}
 
-      <Section id="skills" kicker="Toolbox" title="Skills summary">
-        <div className="grid">
-          {c.skillGroups.map((g) => (
-            <div className="card" key={g.id}>
-              <h3>{g.icon} {g.name}</h3>
-              <div className="chips">{g.skills.map((s) => <span className="chip" key={s}>{s}</span>)}</div>
+      <Section id="about" kicker="About" title={<>The short <em>story</em></>}>
+        <div className="bento">
+          <Tilt className="neo b-main reveal"><p>{p?.summary}</p></Tilt>
+          {c.courses.length > 0 && (
+            <div className="neo b-course reveal">
+              <h3>Relevant coursework</h3>
+              <div className="chips">{c.courses.map((x) => <span className="chip" key={x.id}>{x.name}</span>)}</div>
             </div>
-          ))}
+          )}
         </div>
       </Section>
 
-      <Section id="education" kicker="Education" title="Where I study"><Timeline items={c.timeline} kind="education" /></Section>
-      <Section id="experience" kicker="Work" title="Experience"><Timeline items={c.timeline} kind="experience" /></Section>
-      <Section id="leadership" kicker="Leadership & volunteering" title="Leadership"><Timeline items={c.timeline} kind="leadership" /></Section>
+      {c.skillGroups.length > 0 && (
+        <Section id="skills" kicker="Toolbox" title={<>Skills <em>summary</em></>}>
+          <div className="reveal"><Skills groups={c.skillGroups} /></div>
+        </Section>
+      )}
 
-      <Section id="projects" kicker="Selected work" title="Things I’ve built">
-        <div className="pstack">
-          {c.projects.map((pr, i) => {
-            const url = safeUrl(pr.live_url);
-            return (
-              <article className="card project" key={pr.id}>
-                <div>
-                  <p className="meta">{String(i + 1).padStart(2, "0")} · {pr.date_label}</p>
-                  <h3>{pr.name}</h3>
-                  <ul>{pr.bullets.map((b, j) => <li key={j}>{b}</li>)}</ul>
-                  <ul className="tags">{pr.stack.map((s) => <li key={s}>{s}</li>)}</ul>
-                  {url && <a className="btn p" href={url} target="_blank" rel="noopener noreferrer">Visit live site ↗</a>}
-                </div>
-                <div className="metric">
-                  {pr.image_url && safeUrl(pr.image_url)
-                    ? <img src={pr.image_url} alt={`${pr.name} preview`} loading="lazy" />
-                    : <><b>{pr.metric_value}</b><span>{pr.metric_label}</span></>}
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      </Section>
+      {kinds.map((k) => {
+        const m = SECTION_META[k];
+        return (
+          <Section key={k} id={m.id} kicker={m.kicker} title={m.title} intro={m.intro}>
+            <Timeline items={c.timeline.filter((t) => t.kind === k)} />
+          </Section>
+        );
+      })}
 
-      <Section id="certs" kicker="Learning" title="Licenses & certifications">
-        <div className="grid">
-          {c.certifications.map((ce) => {
-            const link = safeUrl(ce.credential_url);
-            return (
-              <figure className="card cert" key={ce.id}>
-                {ce.image_url && safeUrl(ce.image_url)
-                  ? <img src={ce.image_url} alt={ce.title} loading="lazy" />
-                  : <div className="ico">{ce.icon}</div>}
-                <h3>{ce.title}</h3>
-                <small>{ce.issuer}</small>
-                <p className="mut">{ce.description}</p>
-                {link && <a href={link} target="_blank" rel="noopener noreferrer">Verify ↗</a>}
-              </figure>
-            );
-          })}
-        </div>
-      </Section>
-
-      <Section id="contact" kicker="Say hello" title="Let’s build something">
-        <div className="grid2">
-          <div className="card">
-            <h3>Reach me</h3>
-            {p?.email && <p><a href={`mailto:${p.email}`}>{p.email}</a></p>}
-            {p?.phone && <p><a href={`tel:${p.phone.replace(/[^+\d]/g, "")}`}>{p.phone}</a></p>}
-            {p?.github_url && safeUrl(p.github_url) && <p><a href={p.github_url} rel="noopener noreferrer">GitHub</a></p>}
-            {p?.linkedin_url && safeUrl(p.linkedin_url) && <p><a href={p.linkedin_url} rel="noopener noreferrer">LinkedIn</a></p>}
+      {c.projects.length > 0 && (
+        <section id="projects">
+          <div className="wrap">
+            <div className="sechead reveal"><div className="kick">Selected work</div><h2>Things I’ve <em>built</em></h2></div>
+            <Projects items={c.projects} />
           </div>
-          <ContactForm />
-        </div>
+        </section>
+      )}
+
+      {c.certifications.length > 0 && (
+        <Section id="certs" kicker="Learning" title={<>Licenses &amp; <em>certifications</em></>}>
+          <Certs items={c.certifications} />
+        </Section>
+      )}
+
+      <Section id="contact" kicker="Say hello" title={<>Let’s build <em>something</em></>}>
+        <Contact p={p} />
       </Section>
 
-      <footer>© {new Date().getFullYear()} {p?.name ?? "Anvi Bansal"}</footer>
+      <footer>© {new Date().getFullYear()} {p?.name || "Anvi Bansal"} · Crafted with care</footer>
+      <button className={`top${showTop ? " show" : ""}`} aria-label="Back to top" onClick={() => scrollTo({ top: 0, behavior: "smooth" })}>↑</button>
     </>
   );
 }
 
+function Skeleton() {
+  return (
+    <div className="skel" role="status" aria-busy="true" aria-label="Loading">
+      <div className="wrap">
+        <div className="sk sk-badge" />
+        <div className="sk sk-title" />
+        <div className="sk sk-line" />
+        <div className="sk sk-line short" />
+        <div className="skel-cards"><div className="sk sk-card" /><div className="sk sk-card" /><div className="sk sk-card" /></div>
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
-  const { data, error, loading } = useContent();
-  if (loading) return <p className="status">Loading…</p>;
-  if (error || !data) return <p className="status err">Could not load content: {error}</p>;
+  const { data, error, loading, retry } = useContent();
+  if (loading) return <Skeleton />;
+  if (error || !data) {
+    return (
+      <div className="status">
+        <p className="err">Could not load content: {error}</p>
+        <button className="btn" onClick={retry}>Try again</button>
+      </div>
+    );
+  }
   return <Page c={data} />;
 }

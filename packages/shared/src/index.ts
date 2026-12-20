@@ -5,8 +5,6 @@ interface ListRow {
   id: string;
   sort_order: number;
   published: boolean;
-  created_at: string;
-  updated_at: string;
 }
 
 export interface Profile {
@@ -21,7 +19,6 @@ export interface Profile {
   github_url: string;
   linkedin_url: string;
   website: string;
-  updated_at: string;
 }
 
 export interface Course extends ListRow { name: string }
