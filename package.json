@@ -1,0 +1,11 @@
+{
+  "name": "portfolio-2027",
+  "private": true,
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "dev:site": "npm run dev -w apps/site",
+    "dev:admin": "npm run dev -w apps/admin",
+    "build": "npm run build -w apps/site && npm run build -w apps/admin",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  }
+}
