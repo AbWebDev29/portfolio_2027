@@ -34,6 +34,8 @@
 - Render DB text as plain text (no `dangerouslySetInnerHTML`); validate URLs with `safeUrl` before rendering links.
 - Images: bucket `media` caps at 5 MB; admin converts uploads to WebP (max 1600 px) before upload.
 - Secrets stay in root `.env` (git-ignored). Keep diffs minimal.
+- If the monorepo grows, keep `apps/site/CLAUDE.md` and `apps/admin/CLAUDE.md` separate (app-specific rules there; shared rules here).
+- UI additions follow `UI.md`: CSS-first, no new runtime deps, respect `prefers-reduced-motion`.
 
 ## Session Handoff
 - Start sessions with `/continue`; save state and close with `/wrap-up`.

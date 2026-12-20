@@ -5,6 +5,8 @@
 
 ## To Do (Next 1–3)
 - [ ] Frontend: implement the new UI designs in `apps/site/src` (user to supply designs); polish admin UI as needed
+- [ ] Optional: pick upgrades from `UI.md` (start with #1 scroll reveals, #4 form feedback; CSS-only)
+- [ ] Locally: run `npm run typecheck` after the admin upload-limit fix
 - [ ] Complete the DB: add the 12th-standard entry and any missing content via admin; review tables/columns in `supabase/schema.sql` + `packages/shared/src/index.ts` + `apps/admin/src/resources.ts` together
 - [ ] Deployment: choose host for site + admin, set env vars, put it in the same region as Supabase, set `VITE_SITE_URL`, check cache headers
 
@@ -15,6 +17,8 @@
 - [ ] None
 
 ## Done (Recent — Keep Last 10 Only)
+- [x] [2026-12-20] Wrote `UI.md` (8 ranked 2026 UI upgrades, refinements, skip list, sources)
+- [x] [2026-12-20] Admin image check now enforces 5 MB after WebP compression (was 10 MB pre-check); not yet typechecked
 - [x] [2026-12-20] Ran site + admin locally: sections render from Supabase, CRUD/upload work (user-confirmed)
 - [x] [2026-12-20] Perf pass: skeleton + retry, shared fetch with refetch on tab focus, named columns, 10s timeout, WebP upload, optimistic reorder, inbox cap
 - [x] [2026-12-20] Security pass (separate session): ErrorBoundary, contact honeypot + DB throttle, pinned deps, removed prefilled admin login, 5 MB media limit

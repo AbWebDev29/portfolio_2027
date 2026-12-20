@@ -86,9 +86,9 @@ function FieldInput({ f, value, onChange, table, disabled }: {
             <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" disabled={up} onChange={async (e) => {
               const picked = e.target.files?.[0];
               if (!picked) return;
-              if (picked.size > 10 * 1024 * 1024) return alert("Max 10 MB");
               setUp(true);
               const file = await optimize(picked);
+              if (file.size > 5 * 1024 * 1024) { setUp(false); return alert("Image is still over 5 MB after compression. Use a smaller image."); }
               const path = `${table}/${Date.now()}-${file.name.replace(/[^\w.-]/g, "_")}`;
               const { error } = await supabase.storage.from("media").upload(path, file, { contentType: file.type, cacheControl: "31536000" });
               setUp(false);
