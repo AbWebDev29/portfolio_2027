@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import type { Content, TimelineKind } from "@portfolio/shared";
 import { safeUrl, useReveal, useScrollProgress, useScrollSpy, useTyper } from "./lib/hooks";
 import { useContent } from "./lib/useContent";
+import ChipNav from "./components/ChipNav";
+import KineticRoles from "./components/KineticRoles";
 import Tilt from "./components/Tilt";
 import Marquee from "./components/Marquee";
 import Skills from "./components/Skills";
@@ -45,7 +47,8 @@ const LABEL: Record<string, string> = {
 
 function Page({ c }: { c: Content }) {
   const p = c.profile;
-  const role = useTyper(p?.roles ?? []);
+  const roles = p?.roles ?? [];
+  const role = useTyper(roles);
   const kinds = (["education", "experience", "leadership"] as TimelineKind[]).filter((k) => c.timeline.some((t) => t.kind === k));
   const ids = [
     "about",
@@ -71,17 +74,17 @@ function Page({ c }: { c: Content }) {
       <nav>
         <div className="navin">
           <a className="logo" href="#top">anvi<span>.</span>dev</a>
-          <div className="links">
-            {ids.map((id) => <a key={id} href={`#${id}`} className={active === id ? "act" : ""}>{LABEL[id]}</a>)}
-          </div>
+          <ChipNav items={ids.map((id) => ({ id, label: LABEL[id] }))} active={active} />
         </div>
       </nav>
 
       <header className="hero" id="top">
-        <div className="wrap hgrid">
+        <KineticRoles roles={roles} active={role.index} />
+        <div className="wrap hgrid seq">
           {p?.open_to_text && <span className="badge"><b />{p.open_to_text}</span>}
-          <h1>Hi, I’m<br /><em>{p?.name || "Anvi Bansal"}</em></h1>
-          <div className="role">{role}</div>
+          <h1><span className="ln"><span>Hi, I’m</span></span> <span className="ln"><span><em>{p?.name || "Anvi Bansal"}</em></span></span></h1>
+          <p className="sr">{roles.join(", ")}</p>
+          <div className="role" aria-hidden="true">{role.text}</div>
           {p?.hero_blurb && <p className="lead">{p.hero_blurb}</p>}
           <div className="btns">
             <a className="btn p" href="#projects">View projects →</a>

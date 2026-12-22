@@ -1,39 +1,78 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import type { Project } from "@portfolio/shared";
-import { clamp, safeUrl } from "../lib/hooks";
+import { reduced, safeUrl } from "../lib/hooks";
 
 const BARS = [40, 70, 52, 88, 60, 96, 74];
+const SWIPE_PX = 90;
+const EXIT_MS = 260;
 
+/** Toast-style deck: one card in front, the rest peeking behind; "Show all" fans it out into a list. */
 export default function Projects({ items }: { items: Project[] }) {
-  const host = useRef<HTMLDivElement>(null);
+  const n = items.length;
+  const [pos, setPos] = useState(0);
+  const [open, setOpen] = useState(false);
+  const [exit, setExit] = useState<0 | 1 | -1>(0);
+  const root = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ id: number; x: number } | null>(null);
+  const timer = useRef(0);
+  const front = pos % n;
 
-  useEffect(() => {
-    const el = host.current;
-    if (!el) return;
-    const cards = [...el.querySelectorAll<HTMLElement>(".pc")];
-    const f = () => cards.forEach((c, i) => {
-      const nx = cards[i + 1];
-      let q = 0;
-      if (nx) {
-        const top = nx.getBoundingClientRect().top, stick = parseFloat(getComputedStyle(nx).top) || 0;
-        q = clamp((innerHeight - top) / Math.max(1, innerHeight - stick));
-      }
-      c.style.transform = `scale(${1 - q * 0.06})`;
-      const dim = c.querySelector<HTMLElement>(".pc__dim");
-      if (dim) dim.style.opacity = String(q * 0.55);
-    });
-    f();
-    addEventListener("scroll", f, { passive: true });
-    addEventListener("resize", f);
-    return () => { removeEventListener("scroll", f); removeEventListener("resize", f); };
-  }, [items.length]);
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  const next = (dir: 1 | -1 = -1) => {
+    if (exit || n < 2) return;
+    if (reduced()) return setPos((front + 1) % n);
+    setExit(dir);
+    timer.current = window.setTimeout(() => { setExit(0); setPos((front + 1) % n); }, EXIT_MS);
+  };
+  const prev = () => { if (!exit) setPos((front - 1 + n) % n); };
+  const toggle = () => {
+    if (exit) return;
+    setOpen(!open);
+    if (open) requestAnimationFrame(() => root.current?.closest("section")?.scrollIntoView({ behavior: "auto" }));
+  };
+
+  const onKey = (e: KeyboardEvent) => {
+    if (open) return;
+    if (e.key === "ArrowRight") next();
+    else if (e.key === "ArrowLeft") prev();
+  };
+
+  const down = (e: PointerEvent<HTMLElement>) => {
+    if (open || exit || n < 2 || e.button || (e.target as Element).closest("a")) return;
+    drag.current = { id: e.pointerId, x: e.clientX };
+    e.currentTarget.setPointerCapture(e.pointerId);
+    e.currentTarget.classList.add("drag");
+  };
+  const move = (e: PointerEvent<HTMLElement>) => {
+    if (drag.current?.id !== e.pointerId) return;
+    const dx = e.clientX - drag.current.x;
+    e.currentTarget.style.setProperty("--dx", `${dx}px`);
+    e.currentTarget.style.setProperty("--rot", `${dx / 40}deg`);
+  };
+  const up = (e: PointerEvent<HTMLElement>) => {
+    if (drag.current?.id !== e.pointerId) return;
+    const dx = e.clientX - drag.current.x;
+    drag.current = null;
+    e.currentTarget.classList.remove("drag");
+    e.currentTarget.style.setProperty("--dx", "0px");
+    e.currentTarget.style.setProperty("--rot", "0deg");
+    if (e.type === "pointerup" && Math.abs(dx) > SWIPE_PX) next(dx > 0 ? 1 : -1);
+  };
 
   return (
-    <div className="pstack" ref={host}>
+    <div ref={root} onKeyDown={onKey} role="group" aria-label="Projects">
+      <div className={`pstack ${open ? "list" : "deck"}`}>
       {items.map((p, i) => {
+        const d = (i - front + n) % n, isFront = d === 0;
         const live = safeUrl(p.live_url), img = safeUrl(p.image_url);
         return (
-          <article className={`pc${i % 2 ? " flip" : ""}`} style={{ ["--i" as string]: i }} key={p.id} aria-labelledby={`p${i}`}>
+          <article
+            className={`pc${open && i % 2 ? " flip" : ""}${isFront && exit ? " out" : ""}`}
+            style={{ "--i": i, "--d": d, "--x": exit, zIndex: n - d } as CSSProperties}
+            key={p.id} aria-labelledby={`p${i}`} inert={!open && !isFront}
+            onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
+          >
             <div className="pc__in">
               <div className="pc__info">
                 <p className="pc__meta">{String(i + 1).padStart(2, "0")} · {p.date_label}</p>
@@ -70,6 +109,19 @@ export default function Projects({ items }: { items: Project[] }) {
           </article>
         );
       })}
+      </div>
+      {n > 1 && (
+        <div className="pctl">
+          {!open && (
+            <>
+              <button className="pbtn" aria-label="Previous project" onClick={prev}>←</button>
+              <span className="pcount" aria-live="polite"><span className="sr">{items[front].name}, </span>{front + 1} of {n}</span>
+              <button className="pbtn" aria-label="Next project" onClick={() => next()}>→</button>
+            </>
+          )}
+          <button className="btn" aria-expanded={open} onClick={toggle}>{open ? "Stack projects" : "Show all projects"}</button>
+        </div>
+      )}
     </div>
   );
 }
