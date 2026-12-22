@@ -1,54 +1,94 @@
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import type { Project } from "@portfolio/shared";
-import { reduced, safeUrl } from "../lib/hooks";
+import { clamp, reduced, safeUrl } from "../lib/hooks";
 
 const BARS = [40, 70, 52, 88, 60, 96, 74];
-const SWIPE_PX = 90;
-const EXIT_MS = 260;
+const SWIPE_PX = 70;
+const STEP_VH = 0.6; // scroll distance per project, in viewport heights
+const NAV_PX = 76;
 
-/** Toast-style deck: one card in front, the rest peeking behind; "Show all" fans it out into a list. */
+/** Each card rests for a quarter step either side of its stop, then eases to the next one. */
+const settle = (t: number) => {
+  const base = Math.floor(t), f = clamp((t - base - 0.25) / 0.5);
+  return base + f * f * (3 - 2 * f);
+};
+
+/** Toast-style deck pinned while the page scrolls through it; "Show all" fans it out into a list. */
 export default function Projects({ items }: { items: Project[] }) {
   const n = items.length;
-  const [pos, setPos] = useState(0);
+  const [front, setFront] = useState(0);
   const [open, setOpen] = useState(false);
-  const [exit, setExit] = useState<0 | 1 | -1>(0);
-  const root = useRef<HTMLDivElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+  const pin = useRef<HTMLDivElement>(null);
+  const geo = useRef({ step: 1, top: 0 });
   const drag = useRef<{ id: number; x: number } | null>(null);
-  const timer = useRef(0);
-  const front = pos % n;
+  const toggled = useRef(false);
 
-  useEffect(() => () => clearTimeout(timer.current), []);
+  useLayoutEffect(() => {
+    const tr = track.current, pn = pin.current;
+    if (!tr || !pn || open) return;
+    const cards = [...pn.querySelectorAll<HTMLElement>(".pc")];
+    const draw = () => {
+      const { step, top } = geo.current;
+      const raw = clamp((top - tr.getBoundingClientRect().top) / step, 0, n - 1);
+      const t = reduced() ? Math.round(raw) : settle(raw);
+      cards.forEach((c, i) => {
+        c.style.setProperty("--d", String(Math.max(0, i - t)));
+        c.style.setProperty("--o", String(clamp(t - i)));
+      });
+      setFront(Math.round(t));
+    };
+    const measure = () => {
+      const vh = document.documentElement.clientHeight, h = pn.offsetHeight;
+      // Centre below the nav; if taller than the screen, pin by the bottom edge so the controls stay visible.
+      const top = Math.min(NAV_PX + Math.max(0, (vh - NAV_PX - h) / 2), vh - h);
+      geo.current = { step: vh * STEP_VH, top };
+      pn.style.top = `${top}px`;
+      tr.style.height = `${h + (n - 1) * vh * STEP_VH}px`;
+      draw();
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(pn);
+    addEventListener("scroll", draw, { passive: true });
+    addEventListener("resize", measure);
+    return () => {
+      ro.disconnect();
+      removeEventListener("scroll", draw);
+      removeEventListener("resize", measure);
+      tr.style.height = pn.style.top = "";
+    };
+  }, [n, open]);
 
-  const next = (dir: 1 | -1 = -1) => {
-    if (exit || n < 2) return;
-    if (reduced()) return setPos((front + 1) % n);
-    setExit(dir);
-    timer.current = window.setTimeout(() => { setExit(0); setPos((front + 1) % n); }, EXIT_MS);
+  const goTo = (i: number, behavior: ScrollBehavior = reduced() ? "instant" : "smooth") => {
+    const { step, top } = geo.current;
+    if (track.current) scrollTo({ top: scrollY + track.current.getBoundingClientRect().top - top + clamp(i, 0, n - 1) * step, behavior });
   };
-  const prev = () => { if (!exit) setPos((front - 1 + n) % n); };
-  const toggle = () => {
-    if (exit) return;
-    setOpen(!open);
-    if (open) requestAnimationFrame(() => root.current?.closest("section")?.scrollIntoView({ behavior: "auto" }));
-  };
+
+  // Keep the same project on screen when switching between deck and list.
+  useEffect(() => {
+    if (!toggled.current) return;
+    toggled.current = false;
+    if (open) track.current?.querySelectorAll(".pc")[front]?.scrollIntoView({ block: "center", behavior: "instant" });
+    else goTo(front, "instant");
+  }, [open]); // eslint-disable-line
+
+  const toggle = () => { toggled.current = true; setOpen(!open); };
 
   const onKey = (e: KeyboardEvent) => {
     if (open) return;
-    if (e.key === "ArrowRight") next();
-    else if (e.key === "ArrowLeft") prev();
+    if (e.key === "ArrowRight") goTo(front + 1);
+    else if (e.key === "ArrowLeft") goTo(front - 1);
   };
 
   const down = (e: PointerEvent<HTMLElement>) => {
-    if (open || exit || n < 2 || e.button || (e.target as Element).closest("a")) return;
+    if (open || n < 2 || e.button || (e.target as Element).closest("a")) return;
     drag.current = { id: e.pointerId, x: e.clientX };
     e.currentTarget.setPointerCapture(e.pointerId);
     e.currentTarget.classList.add("drag");
   };
   const move = (e: PointerEvent<HTMLElement>) => {
-    if (drag.current?.id !== e.pointerId) return;
-    const dx = e.clientX - drag.current.x;
-    e.currentTarget.style.setProperty("--dx", `${dx}px`);
-    e.currentTarget.style.setProperty("--rot", `${dx / 40}deg`);
+    if (drag.current?.id === e.pointerId) e.currentTarget.style.setProperty("--dx", `${e.clientX - drag.current.x}px`);
   };
   const up = (e: PointerEvent<HTMLElement>) => {
     if (drag.current?.id !== e.pointerId) return;
@@ -56,21 +96,20 @@ export default function Projects({ items }: { items: Project[] }) {
     drag.current = null;
     e.currentTarget.classList.remove("drag");
     e.currentTarget.style.setProperty("--dx", "0px");
-    e.currentTarget.style.setProperty("--rot", "0deg");
-    if (e.type === "pointerup" && Math.abs(dx) > SWIPE_PX) next(dx > 0 ? 1 : -1);
+    if (e.type === "pointerup" && Math.abs(dx) > SWIPE_PX) goTo(front + (dx < 0 ? 1 : -1));
   };
 
   return (
-    <div ref={root} onKeyDown={onKey} role="group" aria-label="Projects">
+    <div ref={track} onKeyDown={onKey} role="group" aria-label="Projects">
+      <div className={open ? "" : "ppin"} ref={pin}>
       <div className={`pstack ${open ? "list" : "deck"}`}>
       {items.map((p, i) => {
-        const d = (i - front + n) % n, isFront = d === 0;
         const live = safeUrl(p.live_url), img = safeUrl(p.image_url);
         return (
           <article
-            className={`pc${open && i % 2 ? " flip" : ""}${isFront && exit ? " out" : ""}`}
-            style={{ "--i": i, "--d": d, "--x": exit, zIndex: n - d } as CSSProperties}
-            key={p.id} aria-labelledby={`p${i}`} inert={!open && !isFront}
+            className={`pc${open && i % 2 ? " flip" : ""}${!open && i > front ? " behind" : ""}`}
+            style={{ "--i": open ? i - front : 0, zIndex: n - i } as CSSProperties}
+            key={p.id} aria-labelledby={`p${i}`} inert={!open && i !== front}
             onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
           >
             <div className="pc__in">
@@ -114,14 +153,15 @@ export default function Projects({ items }: { items: Project[] }) {
         <div className="pctl">
           {!open && (
             <>
-              <button className="pbtn" aria-label="Previous project" onClick={prev}>←</button>
+              <button className="pbtn" aria-label="Previous project" disabled={front === 0} onClick={() => goTo(front - 1)}>←</button>
               <span className="pcount" aria-live="polite"><span className="sr">{items[front].name}, </span>{front + 1} of {n}</span>
-              <button className="pbtn" aria-label="Next project" onClick={() => next()}>→</button>
+              <button className="pbtn" aria-label="Next project" disabled={front === n - 1} onClick={() => goTo(front + 1)}>→</button>
             </>
           )}
-          <button className="btn" aria-expanded={open} onClick={toggle}>{open ? "Stack projects" : "Show all projects"}</button>
+          <button className="btn" aria-expanded={open} onClick={toggle}>{open ? "Stack projects" : "Show all"}</button>
         </div>
       )}
+      </div>
     </div>
   );
 }

@@ -16,7 +16,7 @@
 - [ ] None
 
 ## Done (Recent — Keep Last 10 Only)
-- [x] [2026-12-22] Site UI: hero load-in sequence, kinetic role rows synced to the typed role, toast-style project deck, chip scroller nav; typecheck + build clean, browser-checked at 1440 and 390 px
+- [x] [2026-12-22] Site UI: hero load-in sequence, kinetic role rows synced to the typed role, scroll-driven toast-style project deck, chip scroller nav; typecheck + build clean, browser-checked at 1440 and 390 px
 - [x] [2026-12-20] Wrote `UI.md` (8 ranked 2026 UI upgrades, refinements, skip list, sources)
 - [x] [2026-12-20] Admin image check now enforces 5 MB after WebP compression (was 10 MB pre-check); not yet typechecked
 - [x] [2026-12-20] Ran site + admin locally: sections render from Supabase, CRUD/upload work (user-confirmed)
