@@ -10,7 +10,7 @@ const RINGS = [
 /** Skill logos circling in three rings; hovering or tapping one names it in the centre. */
 export default function Orbit({ skills }: { skills: string[] }) {
   const [name, setName] = useState("");
-  const known = [...new Set(skills)].filter(skillLogo);
+  const known = [...new Set(skills)].filter((skill) => skillLogo(skill));
   let from = 0;
   return (
     <div className="orbit" onPointerLeave={() => setName("")}>
