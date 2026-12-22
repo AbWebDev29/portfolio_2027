@@ -2,12 +2,15 @@ import { useEffect, useState } from "react";
 
 export const clamp = (n: number, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, n));
 export const safeUrl = (u: string | null | undefined) => (u && /^https?:\/\//i.test(u) ? u : null);
-const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/** Types and deletes each word in turn; `index` is the word on screen. */
 export function useTyper(words: string[]) {
+  const [index, setIndex] = useState(0);
   const [text, setText] = useState("");
   const key = words.join("|");
   useEffect(() => {
+    setIndex(0);
     if (!words.length) return;
     if (reduced()) { setText(words[0]); return; }
     let wi = 0, ci = 0, del = false, t = 0;
@@ -18,14 +21,14 @@ export function useTyper(words: string[]) {
       else if (del && ci > 0) ci--;
       else {
         if (!del) { del = true; t = window.setTimeout(step, 1400); return; }
-        del = false; wi = (wi + 1) % words.length;
+        del = false; wi = (wi + 1) % words.length; setIndex(wi);
       }
       t = window.setTimeout(step, del ? 35 : 70);
     };
     step();
     return () => clearTimeout(t);
   }, [key]); // eslint-disable-line
-  return text;
+  return { text, index };
 }
 
 export function useScrollSpy(ids: string[]) {

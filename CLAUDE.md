@@ -36,6 +36,7 @@
 - Secrets stay in root `.env` (git-ignored). Keep diffs minimal.
 - If the monorepo grows, keep `apps/site/CLAUDE.md` and `apps/admin/CLAUDE.md` separate (app-specific rules there; shared rules here).
 - UI additions follow `UI.md`: CSS-first, no new runtime deps, respect `prefers-reduced-motion`.
+- Colours: use the theme variables at the top of `apps/site/src/styles.css` (define both dark and light); never hardcode hex in components or rules.
 
 ## Session Handoff
 - Start sessions with `/continue`; save state and close with `/wrap-up`.

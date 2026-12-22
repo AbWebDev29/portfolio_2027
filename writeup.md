@@ -1,7 +1,7 @@
 # Write-Up & Decisions
 
 ## Current State
-Site and admin run locally against Supabase; sections render and CRUD/image upload work (user-confirmed). Perf and security passes applied. Not yet deployed. Next: new UI designs (see `UI.md` for researched upgrade options), DB completion, deployment.
+Site and admin run locally against Supabase; sections render and CRUD/image upload work (user-confirmed). Perf and security passes applied. Not yet deployed. New hero, project deck and chip nav added 2026-12-22. Next: preview comments, DB completion, deployment.
 
 ## Architecture Decisions
 - **2026-12-20 Decision:** Monorepo with `apps/site`, `apps/admin`, `packages/shared`, Vite + React + TS — *Why:* two independent deploys, shared types.
@@ -10,6 +10,16 @@ Site and admin run locally against Supabase; sections render and CRUD/image uplo
 - **2026-12-20 Decision:** Admin forms are config-driven (`apps/admin/src/resources.ts`) — *Why:* new field/table needs config, not a new screen.
 - **2026-12-20 Decision:** Site re-fetches content on tab refocus (30 s stale window), no Supabase Realtime — *Why:* admin edits show up without a manual reload at near-zero complexity; Realtime would need table publication setup.
 - **2026-12-20 Decision:** New UI upgrades must be CSS-first, no new runtime deps, mobile/Slow-4G safe; shortlist and skip list live in `UI.md`.
+- **2026-12-22 Decision:** Hero roles run as CSS marquee rows (`KineticRoles.tsx`); `useTyper` returns `{ text, index }` and `index` lights the matching row — *Why:* one timer drives both, and roles still come from `profile.roles`.
+- **2026-12-22 Decision:** Projects are a toast-style deck (`Projects.tsx`) pinned while page scroll steps through it (arrows, swipe, arrow keys scroll to a step; "Show all" expands to a list) — *Why:* preview comment asked for scroll-driven advance. *Trade-off:* the section adds 0.6 screen of scroll per project; short screens hide the monitor graphic.
+- **2026-12-22 Decision:** Nav is a chip scroller (`ChipNav.tsx`) that centres the active section; edge arrows appear only when chips overflow (mostly phones).
+- **2026-12-22 Decision:** Certifications stay as the polaroid marquee — *Why:* a 3D depth carousel was tried and rejected in preview comments.
+- **2026-12-22 Decision:** The two skill marquee rows are now orbiting logos (`Orbit.tsx`); coloured logo files in `assets/logos/` (Devicon, three from Simple Icons), matched to DB skill names in `lib/skillIcons.ts` — *Gotcha:* a skill with no logo entry (e.g. non-tool skills) is not in the orbit, only in the Skills section.
+- **2026-12-22 Decision:** Two themes chosen from preview artifacts: dark = sunset coral (default), light = linen and wine. All colours are variables at the top of `styles.css`, switched by `data-mode` on `<html>` (remembered in localStorage); the switch is an ink-spread mask from the toggle, using the View Transitions API (instant where unsupported or reduced motion).
+- **2026-12-22 Decision:** Education, experience and leadership use a centre band with start month/year (parsed from `date_label`; write it like "May – Aug 2025"), alternating text and drawings (`Timeline.tsx`, drawings are per section, not per entry); replaces the climber line. Text replays line by line on scroll.
+- **2026-12-22 Decision:** Skill summary is a bento grid (`Skills.tsx`), all groups visible, blocks assembling from the corners; replaces the master-detail tabs. Line icons are matched by words in the group name, else the group emoji. The six-block pattern repeats; other counts may leave gaps in the grid.
+- **2026-12-22 Decision:** Skills strip under the hero is `Shelf.tsx` (rows of logo tiles receding in depth, scroll brings the next row forward), 7 per row, 4 under 860 px; only skills with a logo in `lib/skillIcons.ts` appear. Replaces `Orbit.tsx`, now unused. AWS is in `seed.sql`; an already-seeded database needs it added in admin.
+- **Preview artifact (for comments):** https://claude.ai/artifact/HENcSntm77UWzH7VVsrvhd — uses `supabase/seed.sql` content, not the live DB; its contact form does not send. Rebuild files: project files `preview/`.
 - **Design source:** https://claude.ai/artifact/C3NKxUT2zu2iPPB7an76Fa (black theme, blue accents; Playfair Display, Manrope, JetBrains Mono).
 
 ## Data & Pipeline Contract
