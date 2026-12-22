@@ -90,7 +90,9 @@ h2 em{font-style:italic;color:var(--accent)}
 .mqa.l{left:2px}.mqa.r{right:2px}.mqa:hover{transform:translateY(-50%) scale(1.12)}
 
 /* about */
-.bento{display:grid;gap:20px}
+.bento{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.b-course .mqt>span{background:var(--sky);box-shadow:none}
+@media(max-width:600px){.b-course .mqa{display:none}}
 .b-main p{font-family:'Playfair Display',serif;font-size:clamp(18px,2.1vw,23px);line-height:1.6;margin:0}
 .chips{display:flex;flex-wrap:wrap;gap:9px}
 .chip{padding:7px 15px;border-radius:99px;font-size:13px;font-weight:700;background:var(--sky);color:var(--ink);transition:.25s}

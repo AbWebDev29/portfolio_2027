@@ -112,7 +112,7 @@ function Page({ c }: { c: Content }) {
           {c.courses.length > 0 && (
             <div className="neo b-course reveal">
               <h3>Relevant coursework</h3>
-              <div className="chips">{c.courses.map((x) => <span className="chip" key={x.id}>{x.name}</span>)}</div>
+              <Marquee items={c.courses.map((x) => <span key={x.id}>{x.name}</span>)} speed={0.5} />
             </div>
           )}
         </div>
