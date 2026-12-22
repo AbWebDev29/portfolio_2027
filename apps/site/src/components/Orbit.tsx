@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from "react";
-import { SKILL_ICONS } from "../lib/skillIcons";
+import { skillLogo } from "../lib/skillIcons";
 
 const RINGS = [
   { size: 6, r: 0.2, t: "40s" },
@@ -10,7 +10,7 @@ const RINGS = [
 /** Skill logos circling in three rings; hovering or tapping one names it in the centre. */
 export default function Orbit({ skills }: { skills: string[] }) {
   const [name, setName] = useState("");
-  const known = [...new Set(skills)].filter((s) => SKILL_ICONS[s.toLowerCase()]);
+  const known = [...new Set(skills)].filter(skillLogo);
   let from = 0;
   return (
     <div className="orbit" onPointerLeave={() => setName("")}>
@@ -23,7 +23,7 @@ export default function Orbit({ skills }: { skills: string[] }) {
             {items.map((s, k) => (
               <span className="oslot" key={s} style={{ "--a": `${(360 / items.length) * k}deg` } as CSSProperties}>
                 <span className="oicon" title={s} onPointerEnter={() => setName(s)} onClick={() => setName(s)}>
-                  <svg viewBox="0 0 24 24"><path d={SKILL_ICONS[s.toLowerCase()]} /></svg>
+                  <img src={skillLogo(s)} alt="" />
                 </span>
               </span>
             ))}
