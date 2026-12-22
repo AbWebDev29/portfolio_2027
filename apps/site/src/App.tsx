@@ -111,7 +111,13 @@ function Page({ c }: { c: Content }) {
           {c.courses.length > 0 && (
             <div className="neo b-course reveal">
               <h3>Relevant coursework</h3>
-              <Marquee items={c.courses.map((x) => <span key={x.id}>{x.name}</span>)} speed={0.5} />
+              {[0, 1].map((r) => {
+                const half = c.courses.filter((_, i) => i % 2 === r);
+                if (!half.length) return null;
+                // Listed twice so one loop stays wider than the card and keeps scrolling.
+                const chips = [...half, ...half].map((x, k) => <span key={k}>{x.name}</span>);
+                return <Marquee key={r} items={chips} speed={r ? 0.4 : 0.5} dir={r ? -1 : 1} />;
+              })}
             </div>
           )}
         </div>

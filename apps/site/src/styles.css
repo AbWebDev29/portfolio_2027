@@ -101,6 +101,7 @@ h2 em{font-style:italic;color:var(--accent)}
 
 /* about */
 .bento{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.b-course .mq2{padding:5px 0}
 .b-course .mqt>span{background:var(--sky);box-shadow:none}
 @media(max-width:600px){.b-course .mqa{display:none}}
 .b-main p{font-family:'Playfair Display',serif;font-size:clamp(18px,2.1vw,23px);line-height:1.6;margin:0}
