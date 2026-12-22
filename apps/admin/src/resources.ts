@@ -1,4 +1,4 @@
-export type FieldType = "text" | "url" | "textarea" | "list" | "number" | "bool" | "select" | "image";
+export type FieldType = "text" | "url" | "textarea" | "list" | "number" | "bool" | "select" | "image" | "skills";
 
 export interface Field {
   key: string;
@@ -7,6 +7,7 @@ export interface Field {
   options?: string[];
   help?: string;
   required?: boolean;
+  logosKey?: string; // "skills" fields: column holding { skill: logo }
 }
 
 export interface Resource {
@@ -68,7 +69,7 @@ export const resources: Resource[] = [
     fields: [
       { key: "name", label: "Group name", type: "text", required: true },
       { key: "icon", label: "Emoji icon", type: "text" },
-      { key: "skills", label: "Skills", type: "list", help: "One per line" },
+      { key: "skills", label: "Skills", type: "skills", logosKey: "logos", help: "Adding one searches for its logo" },
       ...order,
     ],
   },

@@ -16,6 +16,7 @@
 - [ ] None
 
 ## Done (Recent — Keep Last 10 Only)
+- [x] [2026-12-22] Admin skill editor: add a skill, its logo is searched and saved automatically
 - [x] [2026-12-22] Orbiting skill icons replaced by a scroll-driven 3D logo shelf; AWS added to seed
 - [x] [2026-12-22] Skill summary redesigned: bento blocks that fly in from the corners on scroll
 - [x] [2026-12-22] Timelines redesigned: centre band with month/year, alternating text and drawings, line-by-line scroll animation
@@ -25,4 +26,3 @@
 - [x] [2026-12-22] Site UI: hero load-in sequence, kinetic role rows synced to the typed role, scroll-driven toast-style project deck, chip scroller nav; typecheck + build clean, browser-checked at 1440 and 390 px
 - [x] [2026-12-20] Wrote `UI.md` (8 ranked 2026 UI upgrades, refinements, skip list, sources)
 - [x] [2026-12-20] Admin image check now enforces 5 MB after WebP compression (was 10 MB pre-check); not yet typechecked
-- [x] [2026-12-20] Ran site + admin locally: sections render from Supabase, CRUD/upload work (user-confirmed)

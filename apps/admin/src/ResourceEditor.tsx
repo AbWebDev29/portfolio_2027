@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "./lib/supabase";
 import type { Field, Resource } from "./resources";
+import SkillsInput from "./SkillsInput";
 
 type Row = Record<string, any>;
 
 function blank(r: Resource, count: number): Row {
   const o: Row = {};
   for (const f of r.fields) {
+    if (f.logosKey) o[f.logosKey] = {};
     o[f.key] =
-      f.type === "list" ? [] :
+      f.type === "list" || f.type === "skills" ? [] :
       f.type === "number" ? (f.key === "sort_order" ? count + 1 : 0) :
       f.type === "bool" ? f.key === "published" :
       f.type === "select" ? f.options?.[0] ?? "" : "";
@@ -20,7 +22,8 @@ function clean(r: Resource, row: Row): Row {
   const out: Row = {};
   for (const f of r.fields) {
     const v = row[f.key];
-    out[f.key] = f.type === "list"
+    if (f.logosKey) out[f.logosKey] = row[f.logosKey] ?? {};
+    out[f.key] = f.type === "list" || f.type === "skills"
       ? (v as string[]).map((s) => s.trim()).filter(Boolean)
       : typeof v === "string" ? v.trim() : v;
   }
@@ -244,7 +247,14 @@ export default function ResourceEditor({ resource }: { resource: Resource }) {
       <div className="form">
         {sel ? (
           <>
-            {resource.fields.map((f) => (
+            {resource.fields.map((f) => f.logosKey ? (
+              // Not a <label>: a click inside one would press its first button.
+              <div key={f.key} className="field">
+                <span>{f.label}{f.help && <small> — {f.help}</small>}</span>
+                <SkillsInput key={sel.id ?? "new"} skills={sel[f.key] ?? []} logos={sel[f.logosKey] ?? {}}
+                  onChange={(skills, logos) => setSel((s) => (s ? { ...s, [f.key]: skills, [f.logosKey!]: logos } : s))} />
+              </div>
+            ) : (
               <label key={f.key} className={f.type === "bool" ? "inline" : ""}>
                 <span>{f.label}{f.required && " *"}{f.help && <small> — {f.help}</small>}</span>
                 <FieldInput f={f} value={sel[f.key]} onChange={(v) => set(f.key, v)}

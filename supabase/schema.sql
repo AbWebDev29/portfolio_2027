@@ -75,6 +75,8 @@ create table if not exists public.skill_groups (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+-- { "<skill>": "data:image/svg+xml,…" } chosen in the admin; bundled logos cover the rest
+alter table public.skill_groups add column if not exists logos jsonb not null default '{}';
 
 create table if not exists public.timeline (
   id uuid primary key default gen_random_uuid(),

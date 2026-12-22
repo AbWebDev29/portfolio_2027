@@ -34,3 +34,9 @@ label.inline{display:flex;align-items:center;gap:10px}
 .imgfield{display:grid;gap:8px}
 h2{margin:0 0 16px}
 a{color:var(--accent)}
+.field{display:grid;gap:6px}.field>span{font-weight:700}.field small{font-weight:400;color:var(--mut)}
+.skillsfield{display:grid;gap:8px}.skillsfield ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.skillsfield li,.addrow{display:flex;gap:8px;align-items:center}.grow{flex:1;min-width:0;overflow-wrap:anywhere}
+.skillsfield li button{padding:4px 10px;font-size:13px}.addrow button{white-space:nowrap}
+.logobox{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:8px;background:var(--ink)}.logobox img{width:24px;height:24px;object-fit:contain}
+.logopick{display:flex;flex-wrap:wrap;gap:8px}.logopick button{display:grid;place-items:center;width:52px;height:52px;padding:8px;background:var(--ink)}.logopick img{width:100%;height:100%;object-fit:contain}
