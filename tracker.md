@@ -16,7 +16,7 @@
 - [ ] None
 
 ## Done (Recent — Keep Last 10 Only)
-- [x] [2026-12-22] Light/dark themes (linen and wine / sunset coral) with nav toggle and swipe transition
+- [x] [2026-12-22] Light/dark themes (linen and wine / sunset coral) with nav toggle and ink-spread transition
 - [x] [2026-12-22] Skill strip replaced by orbiting coloured logos (preview comments)
 - [x] [2026-12-22] Coursework chips scroll as a two-row marquee (preview comments)
 - [x] [2026-12-22] Site UI: hero load-in sequence, kinetic role rows synced to the typed role, scroll-driven toast-style project deck, chip scroller nav; typecheck + build clean, browser-checked at 1440 and 390 px

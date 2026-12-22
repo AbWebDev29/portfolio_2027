@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
 import { reduced } from "../lib/hooks";
 
@@ -6,7 +6,7 @@ export default function ThemeToggle() {
   const root = document.documentElement;
   const [light, setLight] = useState(() => root.dataset.mode === "light");
 
-  const toggle = () => {
+  const toggle = (e: MouseEvent<HTMLButtonElement>) => {
     const next = !light;
     const apply = () => {
       root.dataset.mode = next ? "light" : "dark";
@@ -14,7 +14,11 @@ export default function ThemeToggle() {
     };
     try { localStorage.setItem("theme", next ? "light" : "dark"); } catch { /* storage blocked: choice lasts this visit */ }
     if (reduced() || !document.startViewTransition) return apply();
-    // Element transitions would otherwise still be mid-fade when the new theme swipes in.
+    // Ink starts at the button's centre; size it so the blob's inner radius (62 of 200) reaches the farthest corner.
+    const b = e.currentTarget.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
+    const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    for (const [k, v] of [["x", x], ["y", y], ["size", (reach * 200) / 62]] as const) root.style.setProperty(`--ink-${k}`, `${Math.ceil(v)}px`);
+    // Element transitions would otherwise still be mid-fade when the ink reveals the new theme.
     root.classList.add("theming");
     document.startViewTransition(apply).finished.finally(() => root.classList.remove("theming"));
   };
