@@ -47,6 +47,6 @@ export async function fetchLogo(id: string): Promise<string> {
   const res = await fetch(previewUrl(id), { signal: AbortSignal.timeout(8000) });
   const svg = await res.text();
   if (!res.ok || !svg.startsWith("<svg")) throw new Error("Could not download that logo");
-  if (svg.length > 100_000) throw new Error("That logo file is too large");
+  if (svg.length > 200_000) throw new Error("That logo file is too large");
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
