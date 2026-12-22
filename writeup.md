@@ -15,6 +15,7 @@ Site and admin run locally against Supabase; sections render and CRUD/image uplo
 - **2026-12-22 Decision:** Nav is a chip scroller (`ChipNav.tsx`) that centres the active section; edge arrows appear only when chips overflow (mostly phones).
 - **2026-12-22 Decision:** Certifications stay as the polaroid marquee — *Why:* a 3D depth carousel was tried and rejected in preview comments.
 - **2026-12-22 Decision:** The two skill marquee rows are now orbiting logos (`Orbit.tsx`); coloured logo files in `assets/logos/` (Devicon, three from Simple Icons), matched to DB skill names in `lib/skillIcons.ts` — *Gotcha:* a skill with no logo entry (e.g. non-tool skills) is not in the orbit, only in the Skills section.
+- **2026-12-22 Decision:** Two themes chosen from preview artifacts: dark = sunset coral (default), light = linen and wine. All colours are variables at the top of `styles.css`, switched by `data-mode` on `<html>` (remembered in localStorage); the swipe uses the View Transitions API (instant where unsupported or reduced motion).
 - **Preview artifact (for comments):** https://claude.ai/artifact/HENcSntm77UWzH7VVsrvhd — uses `supabase/seed.sql` content, not the live DB; its contact form does not send. Rebuild files: project files `preview/`.
 - **Design source:** https://claude.ai/artifact/C3NKxUT2zu2iPPB7an76Fa (black theme, blue accents; Playfair Display, Manrope, JetBrains Mono).
 

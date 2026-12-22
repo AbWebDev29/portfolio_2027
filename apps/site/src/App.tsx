@@ -5,6 +5,7 @@ import { useContent } from "./lib/useContent";
 import ChipNav from "./components/ChipNav";
 import KineticRoles from "./components/KineticRoles";
 import Tilt from "./components/Tilt";
+import ThemeToggle from "./components/ThemeToggle";
 import Marquee from "./components/Marquee";
 import Orbit from "./components/Orbit";
 import Skills from "./components/Skills";
@@ -75,6 +76,7 @@ function Page({ c }: { c: Content }) {
         <div className="navin">
           <a className="logo" href="#top">anvi<span>.</span>dev</a>
           <ChipNav items={ids.map((id) => ({ id, label: LABEL[id] }))} active={active} />
+          <ThemeToggle />
         </div>
       </nav>
 
