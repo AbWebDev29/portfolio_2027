@@ -127,7 +127,7 @@ function Page({ c }: { c: Content }) {
 
       {c.skillGroups.length > 0 && (
         <Section id="skills" kicker="Toolbox" title={<>Skills <em>summary</em></>}>
-          <div className="reveal"><Skills groups={c.skillGroups} /></div>
+          <Skills groups={c.skillGroups} />
         </Section>
       )}
 

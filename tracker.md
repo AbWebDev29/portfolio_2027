@@ -16,6 +16,7 @@
 - [ ] None
 
 ## Done (Recent — Keep Last 10 Only)
+- [x] [2026-12-22] Skill summary redesigned: bento blocks that fly in from the corners on scroll
 - [x] [2026-12-22] Timelines redesigned: centre band with month/year, alternating text and drawings, line-by-line scroll animation
 - [x] [2026-12-22] Light/dark themes (linen and wine / sunset coral) with nav toggle and ink-spread transition
 - [x] [2026-12-22] Skill strip replaced by orbiting coloured logos (preview comments)
@@ -25,4 +26,3 @@
 - [x] [2026-12-20] Admin image check now enforces 5 MB after WebP compression (was 10 MB pre-check); not yet typechecked
 - [x] [2026-12-20] Ran site + admin locally: sections render from Supabase, CRUD/upload work (user-confirmed)
 - [x] [2026-12-20] Perf pass: skeleton + retry, shared fetch with refetch on tab focus, named columns, 10s timeout, WebP upload, optimistic reorder, inbox cap
-- [x] [2026-12-20] Security pass (separate session): ErrorBoundary, contact honeypot + DB throttle, pinned deps, removed prefilled admin login, 5 MB media limit
