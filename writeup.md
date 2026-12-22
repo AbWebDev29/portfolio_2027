@@ -13,6 +13,7 @@ Site and admin run locally against Supabase; sections render and CRUD/image uplo
 - **2026-12-22 Decision:** Hero roles run as CSS marquee rows (`KineticRoles.tsx`); `useTyper` returns `{ text, index }` and `index` lights the matching row — *Why:* one timer drives both, and roles still come from `profile.roles`.
 - **2026-12-22 Decision:** Projects are a toast-style deck (`Projects.tsx`) pinned while page scroll steps through it (arrows, swipe, arrow keys scroll to a step; "Show all" expands to a list) — *Why:* preview comment asked for scroll-driven advance. *Trade-off:* the section adds 0.6 screen of scroll per project; short screens hide the monitor graphic.
 - **2026-12-22 Decision:** Nav is a chip scroller (`ChipNav.tsx`) that centres the active section; edge arrows appear only when chips overflow (mostly phones).
+- **2026-12-22 Decision:** Certifications are a CSS 3D depth carousel (`Certs.tsx`: arrows, swipe, click a side card, 4 s auto-advance paused on hover/focus, off for reduced motion), replacing the marquee — *Why:* preview comment.
 - **Preview artifact (for comments):** https://claude.ai/artifact/HENcSntm77UWzH7VVsrvhd — uses `supabase/seed.sql` content, not the live DB; its contact form does not send. Rebuild files: project files `preview/`.
 - **Design source:** https://claude.ai/artifact/C3NKxUT2zu2iPPB7an76Fa (black theme, blue accents; Playfair Display, Manrope, JetBrains Mono).
 
