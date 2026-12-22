@@ -16,6 +16,7 @@
 - [ ] None
 
 ## Done (Recent — Keep Last 10 Only)
+- [x] [2026-12-22] Admin skill editor: add a skill, its logo is searched and saved automatically
 - [x] [2026-12-22] Orbiting skill icons replaced by a scroll-driven 3D logo shelf; AWS added to seed
 - [x] [2026-12-22] Skill summary redesigned: bento blocks that fly in from the corners on scroll
 - [x] [2026-12-22] Timelines redesigned: centre band with month/year, alternating text and drawings, line-by-line scroll animation

@@ -7,7 +7,7 @@ import { supabase } from "./supabase";
 const COLS = {
   profile: "id,name,roles,hero_blurb,summary,open_to_text,email,phone,github_url,linkedin_url,website",
   courses: "id,name,sort_order,published",
-  skill_groups: "id,name,icon,skills,sort_order,published",
+  skill_groups: "*", // not named: a database without the newer "logos" column must still load
   timeline: "id,kind,date_label,title,org,bullets,sort_order,published",
   projects: "id,name,date_label,stack,metric_value,metric_label,bullets,live_url,image_url,sort_order,published",
   certifications: "id,title,issuer,description,icon,image_url,credential_url,sort_order,published",

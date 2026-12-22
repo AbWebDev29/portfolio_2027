@@ -34,4 +34,8 @@ const FILES: Record<string, string> = {
   "figma": "figma",
 };
 
-export const skillLogo = (skill: string): string | undefined => urls[`../assets/logos/${FILES[skill.toLowerCase()]}.svg`];
+/** A logo picked in the admin wins over the bundled one. Only inline SVG images are accepted from the database. */
+export const skillLogo = (skill: string, custom?: Record<string, string>): string | undefined => {
+  const own = custom?.[skill];
+  return own?.startsWith("data:image/svg+xml,") ? own : urls[`../assets/logos/${FILES[skill.toLowerCase()]}.svg`];
+};

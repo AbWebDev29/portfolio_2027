@@ -7,7 +7,12 @@ const columns = () => (innerWidth < 860 ? 4 : 7);
 
 /** Equal-width rows in skill-group order, so tiles line up from row to row. */
 function toRows(groups: SkillGroup[], size: number) {
-  const all = groups.flatMap((g) => g.skills.filter(skillLogo).map((name) => ({ name, group: g.name })));
+  const all = groups.flatMap((g) =>
+    g.skills.flatMap((name) => {
+      const src = skillLogo(name, g.logos);
+      return src ? [{ name, src, group: g.name }] : [];
+    }),
+  );
   return Array.from({ length: Math.ceil(all.length / size) }, (_, i) => all.slice(i * size, (i + 1) * size));
 }
 
@@ -59,7 +64,7 @@ export default function Shelf({ groups }: { groups: SkillGroup[] }) {
           <ul className="srow" key={row.map((t) => t.name).join()}>
             {row.map((t) => (
               <li key={t.group + t.name}>
-                <span className="stile"><img src={skillLogo(t.name)} alt="" /></span>
+                <span className="stile"><img src={t.src} alt="" /></span>
                 <b>{t.name}</b>
                 <small>{t.group}</small>
               </li>

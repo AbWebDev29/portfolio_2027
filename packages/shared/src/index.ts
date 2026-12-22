@@ -22,7 +22,7 @@ export interface Profile {
 }
 
 export interface Course extends ListRow { name: string }
-export interface SkillGroup extends ListRow { name: string; icon: string; skills: string[] }
+export interface SkillGroup extends ListRow { name: string; icon: string; skills: string[]; logos?: Record<string, string> }
 export interface TimelineEntry extends ListRow {
   kind: TimelineKind; date_label: string; title: string; org: string; bullets: string[];
 }
