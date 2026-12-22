@@ -38,7 +38,7 @@ const Icon = {
 };
 
 const SECTION_META: Record<TimelineKind, { id: string; kicker: string; title: ReactNode; intro?: string }> = {
-  education: { id: "education", kicker: "Education", title: <>Where I <em>study</em></>, intro: "Scroll down: the line fills and the climber moves from stage to stage." },
+  education: { id: "education", kicker: "Education", title: <>Where I <em>study</em></> },
   experience: { id: "experience", kicker: "Work", title: <em>Experience</em> },
   leadership: { id: "leadership", kicker: "Leadership & volunteering", title: <em>Leadership</em> },
 };

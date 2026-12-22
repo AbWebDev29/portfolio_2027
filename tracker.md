@@ -16,6 +16,7 @@
 - [ ] None
 
 ## Done (Recent — Keep Last 10 Only)
+- [x] [2026-12-22] Timelines redesigned: centre band with month/year, alternating text and drawings, line-by-line scroll animation
 - [x] [2026-12-22] Light/dark themes (linen and wine / sunset coral) with nav toggle and ink-spread transition
 - [x] [2026-12-22] Skill strip replaced by orbiting coloured logos (preview comments)
 - [x] [2026-12-22] Coursework chips scroll as a two-row marquee (preview comments)
@@ -25,6 +26,3 @@
 - [x] [2026-12-20] Ran site + admin locally: sections render from Supabase, CRUD/upload work (user-confirmed)
 - [x] [2026-12-20] Perf pass: skeleton + retry, shared fetch with refetch on tab focus, named columns, 10s timeout, WebP upload, optimistic reorder, inbox cap
 - [x] [2026-12-20] Security pass (separate session): ErrorBoundary, contact honeypot + DB throttle, pinned deps, removed prefilled admin login, 5 MB media limit
-- [x] [2026-12-20] Built full site (hero, marquees, skills, climber timelines, stacked project cards, polaroid certs, contact) and admin (login, overview, CRUD, reorder, duplicate, image upload, inbox); typecheck clean
-- [x] [2026-12-20] Initialized 4-file session handoff setup
-- [x] [2026-12-20] Approved Supabase + monorepo plan
