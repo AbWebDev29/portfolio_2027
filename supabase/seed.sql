@@ -15,7 +15,7 @@ insert into public.skill_groups (name,icon,skills,sort_order) values
 ('Languages','💬',array['Java','C/C++','Python','JavaScript','TypeScript','SQL','Bash/Shell'],1),
 ('Core CS & Algorithms','🧠',array['Data Structures','Dynamic Programming','Multithreading','OOP','Network Protocols','Distributed Systems'],2),
 ('Server Tech & Web','🛰️',array['FastAPI','Node.js','Next.js','Express.js','React.js','Tailwind CSS','REST APIs','Supabase','Vercel','Docker','CI/CD'],3),
-('Cloud & Databases','☁️',array['Microsoft Azure','PostgreSQL','MongoDB','B-Tree Indexing','Linux/Shell','Git','Cisco Packet Tracer'],4),
+('Cloud & Databases','☁️',array['Microsoft Azure','AWS','PostgreSQL','MongoDB','B-Tree Indexing','Linux/Shell','Git','Cisco Packet Tracer'],4),
 ('Developer & AI Tools','🤖',array['Cursor','Claude Code','GitHub Copilot','Postman','Figma'],5),
 ('Professional','🤝',array['Client Requirement Mapping','Stakeholder Alignment','Agile Workflow','Risk Mitigation'],6);
 

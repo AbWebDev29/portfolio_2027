@@ -7,7 +7,7 @@ import KineticRoles from "./components/KineticRoles";
 import Tilt from "./components/Tilt";
 import ThemeToggle from "./components/ThemeToggle";
 import Marquee from "./components/Marquee";
-import Orbit from "./components/Orbit";
+import Shelf from "./components/Shelf";
 import Skills from "./components/Skills";
 import Timeline from "./components/Timeline";
 import Projects from "./components/Projects";
@@ -64,7 +64,6 @@ function Page({ c }: { c: Content }) {
   const showTop = useScrollProgress();
   useReveal(c);
 
-  const skillChips = c.skillGroups.flatMap((g) => g.skills);
   const gh = safeUrl(p?.github_url), li = safeUrl(p?.linkedin_url);
 
   return (
@@ -101,11 +100,9 @@ function Page({ c }: { c: Content }) {
         <div className="scrollhint" aria-hidden="true"><i />Scroll</div>
       </header>
 
-      {skillChips.length > 0 && (
-        <section id="skills-strip" className="strip" aria-hidden="true">
-          <Orbit skills={skillChips} />
-        </section>
-      )}
+      <section id="skills-strip" className="strip">
+        <Shelf groups={c.skillGroups} />
+      </section>
 
       <Section id="about" kicker="About" title={<>The short <em>story</em></>}>
         <div className="bento">

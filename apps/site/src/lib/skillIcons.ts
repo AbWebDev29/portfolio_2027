@@ -20,6 +20,7 @@ const FILES: Record<string, string> = {
   "docker": "docker",
   "ci/cd": "githubactions",
   "microsoft azure": "azure",
+  "aws": "aws",
   "postgresql": "postgresql",
   "mongodb": "mongodb",
   "mysql": "mysql",
