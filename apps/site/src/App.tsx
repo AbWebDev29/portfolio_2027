@@ -6,6 +6,7 @@ import ChipNav from "./components/ChipNav";
 import KineticRoles from "./components/KineticRoles";
 import Tilt from "./components/Tilt";
 import Marquee from "./components/Marquee";
+import Orbit from "./components/Orbit";
 import Skills from "./components/Skills";
 import Timeline from "./components/Timeline";
 import Projects from "./components/Projects";
@@ -63,7 +64,6 @@ function Page({ c }: { c: Content }) {
   useReveal(c);
 
   const skillChips = c.skillGroups.flatMap((g) => g.skills);
-  const row = (mod: 0 | 1) => skillChips.filter((_, i) => i % 2 === mod).map((s) => <span key={s + mod}>{s}</span>);
   const gh = safeUrl(p?.github_url), li = safeUrl(p?.linkedin_url);
 
   return (
@@ -101,8 +101,7 @@ function Page({ c }: { c: Content }) {
 
       {skillChips.length > 0 && (
         <section id="skills-strip" className="strip" aria-hidden="true">
-          <Marquee items={row(0)} speed={0.7} dir={1} />
-          <Marquee items={row(1)} speed={0.55} dir={-1} />
+          <Orbit skills={skillChips} />
         </section>
       )}
 
