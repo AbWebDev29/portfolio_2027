@@ -3,20 +3,28 @@ import type { Profile } from "@portfolio/shared";
 import { supabase } from "../lib/supabase";
 import { safeUrl } from "../lib/hooks";
 
+// Same rule as the insert policy on public.messages; the browser's own check accepts "a@b".
+const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
 export default function Contact({ p }: { p: Profile | null }) {
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [problem, setProblem] = useState("");
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget, f = new FormData(form);
     if (f.get("website_url")) { form.reset(); return setState("sent"); } // honeypot: bots fill hidden field
+    const fail = (text: string) => { setProblem(text); setState("error"); };
+    const [name, email, body] = ["name", "email", "body"].map((k) => String(f.get(k) ?? "").trim());
+    if (!name || !body) return fail("Please fill in your name and a message.");
+    if (!EMAIL.test(email)) return fail("Please enter a full email address, like name@example.com.");
     setState("sending");
-    const { error } = await supabase.from("messages").insert({
-      name: String(f.get("name") ?? "").trim(),
-      email: String(f.get("email") ?? "").trim(),
-      body: String(f.get("body") ?? "").trim(),
-    });
-    if (error) return setState("error");
+    const { error } = await supabase.from("messages").insert({ name, email, body });
+    if (error) {
+      return fail(/too many messages/i.test(error.message)
+        ? "My inbox is busy right now. Please try again in an hour or email me instead."
+        : "Could not send right now. Please email me instead.");
+    }
     form.reset();
     setState("sent");
   }
@@ -49,7 +57,7 @@ export default function Contact({ p }: { p: Profile | null }) {
         </button>
         <p className={`formnote ${state}`} role="status">
           {state === "sent" && "Thanks, your message is in my inbox."}
-          {state === "error" && "Could not send right now. Please email me instead."}
+          {state === "error" && problem}
         </p>
       </form>
     </div>

@@ -24,8 +24,9 @@ async function load(): Promise<Content> {
   ]);
   const failed = [p, c, s, t, pr, ce].find((r) => r.error);
   if (failed?.error) {
-    const m = failed.error.message;
-    throw new Error(/abort/i.test(m) ? "Request timed out. Check your connection." : m);
+    console.error(failed.error);
+    throw new Error(/abort|fetch|network|load failed/i.test(failed.error.message)
+      ? "Check your connection and try again." : "Please try again in a moment.");
   }
   return {
     profile: (p.data as unknown as Profile | null) ?? null,

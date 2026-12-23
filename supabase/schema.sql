@@ -184,10 +184,12 @@ drop policy if exists "admin delete media" on storage.objects;
 create policy "admin delete media" on storage.objects for delete to authenticated
   using (bucket_id = 'media' and public.is_admin());
 
--- Abuse guard: cap contact submissions (global, 20/hour) so the inbox can't be flooded
+-- Abuse guard: cap contact submissions (global, 20/hour) so the inbox can't be flooded.
+-- The server sets the time: a sender could otherwise backdate rows and never reach the cap.
 create or replace function public.messages_throttle() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
+  new.created_at := now();
   if (select count(*) from public.messages where created_at > now() - interval '1 hour') >= 20 then
     raise exception 'Too many messages, try again later' using errcode = 'P0001';
   end if;
@@ -202,3 +204,19 @@ update storage.buckets
   set file_size_limit = 5242880,
       allowed_mime_types = array['image/png','image/jpeg','image/webp','image/gif']
   where id = 'media';
+
+-- Least privilege on top of RLS: Supabase grants every table privilege to anon and authenticated by default
+revoke insert, update, delete, truncate, references, trigger on all tables in schema public from anon;
+revoke truncate, references, trigger on all tables in schema public from authenticated;
+revoke all on public.admins from anon;
+revoke insert, update, delete on public.admins from authenticated;
+revoke select on public.messages from anon;
+grant insert (name, email, body) on public.messages to anon;
+
+-- Supabase's own event-trigger helper; nobody needs to call it through the API
+do $$
+begin
+  if to_regprocedure('public.rls_auto_enable()') is not null then
+    revoke execute on function public.rls_auto_enable() from public, anon, authenticated;
+  end if;
+end $$;

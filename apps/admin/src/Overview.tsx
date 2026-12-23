@@ -7,7 +7,8 @@ const SITE = (import.meta.env.VITE_SITE_URL as string | undefined) ?? "http://lo
 
 export default function Overview({ go }: { go: (table: string) => void }) {
   const [counts, setCounts] = useState<Record<string, number | null>>({});
-  const [msgs, setMsgs] = useState<Msg[]>([]);
+  const [msgs, setMsgs] = useState<Msg[] | null>(null);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     resources.forEach(async (r) => {
@@ -15,7 +16,9 @@ export default function Overview({ go }: { go: (table: string) => void }) {
       setCounts((c) => ({ ...c, [r.table]: count ?? null }));
     });
     supabase.from("messages").select("*").order("created_at", { ascending: false }).limit(3)
-      .then(({ data }) => setMsgs((data ?? []) as Msg[]));
+      .then(({ data, error }) => {
+        if (error) { console.error(error); setFailed(true); } else setMsgs((data ?? []) as Msg[]);
+      });
   }, []);
 
   return (
@@ -37,8 +40,10 @@ export default function Overview({ go }: { go: (table: string) => void }) {
         </button>
       </div>
       <h3>Latest messages</h3>
-      {msgs.length === 0 && <p className="mut">No messages yet.</p>}
-      {msgs.map((m) => (
+      {failed ? <p className="err">Could not load messages. Reload the page to try again.</p>
+        : !msgs ? <p className="mut">Loading…</p>
+        : msgs.length === 0 && <p className="mut">No messages yet.</p>}
+      {msgs?.map((m) => (
         <div className="msg" key={m.id}>
           <div><strong>{m.name}</strong> · <a href={`mailto:${m.email}`}>{m.email}</a> <small>{new Date(m.created_at).toLocaleString()}</small></div>
           <p>{m.body}</p>

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "./lib/supabase";
+import { friendlyError } from "./lib/errors";
 import type { Field, Resource } from "./resources";
 import SkillsInput from "./SkillsInput";
 
@@ -95,7 +96,7 @@ function FieldInput({ f, value, onChange, table, disabled }: {
               const path = `${table}/${Date.now()}-${file.name.replace(/[^\w.-]/g, "_")}`;
               const { error } = await supabase.storage.from("media").upload(path, file, { contentType: file.type, cacheControl: "31536000" });
               setUp(false);
-              if (error) return alert(error.message);
+              if (error) return alert(friendlyError(error));
               onChange(supabase.storage.from("media").getPublicUrl(path).data.publicUrl);
             }} />
           )}
@@ -116,6 +117,7 @@ export default function ResourceEditor({ resource }: { resource: Resource }) {
   const [orig, setOrig] = useState("");
   const [msg, setMsg] = useState<{ t: string; bad?: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
   const [q, setQ] = useState("");
 
   const flash = (t: string, bad = false) => {
@@ -132,7 +134,8 @@ export default function ResourceEditor({ resource }: { resource: Resource }) {
         ? base.order("created_at", { ascending: false }).limit(200)
         : base.order("sort_order");
     const { data, error } = await query;
-    if (error) return flash(error.message, true);
+    setStatus((s) => (!error ? "ready" : s === "ready" ? s : "failed"));
+    if (error) return flash(friendlyError(error), true);
     const list = (data ?? []) as Row[];
     setRows(list);
     if (resource.singleton) open(list[0] ?? { ...blank(resource, 0), id: 1 });
@@ -155,7 +158,7 @@ export default function ResourceEditor({ resource }: { resource: Resource }) {
     const problem = validate(resource, payload);
     if (problem) return flash(problem, true);
     setBusy(true);
-    let error: { message: string } | null = null;
+    let error: { message: string; code?: string } | null = null;
     let id: string | undefined = payload.id;
     if (resource.singleton) ({ error } = await supabase.from(resource.table).upsert({ ...payload, id: 1 }));
     else if (payload.id) ({ error } = await supabase.from(resource.table).update(payload).eq("id", payload.id));
@@ -164,15 +167,17 @@ export default function ResourceEditor({ resource }: { resource: Resource }) {
       error = res.error; id = (res.data as Row | null)?.id;
     }
     setBusy(false);
-    if (error) return flash(error.message, true);
+    if (error) return flash(friendlyError(error), true);
     flash("Saved ✓");
     await load(id);
   }
 
   async function remove() {
     if (!sel?.id || resource.singleton || !confirm("Delete this entry? This cannot be undone.")) return;
+    setBusy(true);
     const { error } = await supabase.from(resource.table).delete().eq("id", sel.id);
-    if (error) return flash(error.message, true);
+    setBusy(false);
+    if (error) return flash(friendlyError(error), true);
     flash("Deleted");
     await load();
   }
@@ -185,8 +190,10 @@ export default function ResourceEditor({ resource }: { resource: Resource }) {
     copy[nameKey] = `${copy[nameKey]} (copy)`;
     if ("sort_order" in copy) copy.sort_order = rows.length + 1;
     if ("published" in copy) copy.published = false;
+    setBusy(true);
     const { data, error } = await supabase.from(resource.table).insert(copy).select("id").single();
-    if (error) return flash(error.message, true);
+    setBusy(false);
+    if (error) return flash(friendlyError(error), true);
     flash("Duplicated as draft ✓");
     await load((data as Row).id);
   }
@@ -211,7 +218,7 @@ export default function ResourceEditor({ resource }: { resource: Resource }) {
       supabase.from(resource.table).update({ sort_order: bOrder }).eq("id", b.id),
     ]);
     const err = ra.error ?? rb.error;
-    if (err) { flash(err.message, true); await load(sel?.id); }
+    if (err) { flash(friendlyError(err), true); await load(sel?.id); }
   }
 
   const set = (key: string, v: any) => setSel((s) => (s ? { ...s, [key]: v } : s));
@@ -241,7 +248,8 @@ export default function ResourceEditor({ resource }: { resource: Resource }) {
               )}
             </div>
           ))}
-          {!rows.length && <p className="mut">No entries yet.</p>}
+          {status === "loading" && <p className="mut">Loading…</p>}
+          {status === "ready" && !rows.length && <p className="mut">No entries yet.</p>}
         </aside>
       )}
       <div className="form">
@@ -263,14 +271,19 @@ export default function ResourceEditor({ resource }: { resource: Resource }) {
             ))}
             <div className="actions">
               {!resource.readOnly && <button className="p" onClick={save} disabled={busy || (!dirty && !!sel.id)}>{busy ? "Saving…" : "Save"}</button>}
-              {!resource.readOnly && !resource.singleton && sel.id && <button onClick={duplicate}>Duplicate</button>}
-              {!resource.singleton && sel.id && <button className="danger" onClick={remove}>Delete</button>}
+              {!resource.readOnly && !resource.singleton && sel.id && <button onClick={duplicate} disabled={busy}>Duplicate</button>}
+              {!resource.singleton && sel.id && <button className="danger" onClick={remove} disabled={busy}>Delete</button>}
               {dirty && <span className="mut">Unsaved changes</span>}
               {msg && <span className={msg.bad ? "err" : "ok"}>{msg.t}</span>}
             </div>
           </>
         ) : (
-          <p className="mut">Select an entry{resource.readOnly ? "" : " or create a new one"}.{msg && <span className={msg.bad ? "err" : "ok"}> {msg.t}</span>}</p>
+          <p className="mut">
+            {status === "loading" ? "Loading…"
+              : status === "failed" ? <button onClick={() => { setMsg(null); setStatus("loading"); void load(); }}>Try again</button>
+              : `Select an entry${resource.readOnly ? "" : " or create a new one"}.`}
+            {msg && <span className={msg.bad ? "err" : "ok"}> {msg.t}</span>}
+          </p>
         )}
       </div>
     </div>

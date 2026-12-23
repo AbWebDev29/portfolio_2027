@@ -182,7 +182,7 @@ export default function App() {
   if (error || !data) {
     return (
       <div className="status">
-        <p className="err">Could not load content: {error}</p>
+        <p className="err">Could not load the page. {error}</p>
         <button className="btn" onClick={retry}>Try again</button>
       </div>
     );
