@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { skillLogo } from "../../site/src/lib/skillIcons";
 import { fetchLogo, findLogos, previewUrl } from "./lib/logoSearch";
 
@@ -15,8 +15,15 @@ export default function SkillsInput({ skills, logos, onChange }: {
   // Searches finish later, so they write onto the latest values, not the ones they started with.
   const latest = useRef({ skills, logos });
   latest.current = { skills, logos };
+  // A search can outlive this editor; it must not write into the group opened next.
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => { alive.current = false; };
+  }, []);
 
   function emit(s: string[], l: Logos) {
+    if (!alive.current) return;
     latest.current = { skills: s, logos: l };
     onChange(s, l);
   }
@@ -61,7 +68,7 @@ export default function SkillsInput({ skills, logos, onChange }: {
     <div className="skillsfield">
       <ul>
         {skills.map((s) => {
-          const src = logos[s] ?? skillLogo(s);
+          const src = skillLogo(s, logos);
           return (
             <li key={s}>
               <span className="logobox">{src && <img src={src} alt="" />}</span>

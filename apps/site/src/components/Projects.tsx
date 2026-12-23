@@ -16,7 +16,9 @@ const settle = (t: number) => {
 /** Toast-style deck pinned while the page scrolls through it; "Show all" fans it out into a list. */
 export default function Projects({ items }: { items: Project[] }) {
   const n = items.length;
-  const [front, setFront] = useState(0);
+  const [step, setFront] = useState(0);
+  const front = Math.min(step, Math.max(0, n - 1)); // a refetch can shorten the list
+  const ids = items.map((p) => p.id).join();
   const [open, setOpen] = useState(false);
   const track = useRef<HTMLDivElement>(null);
   const pin = useRef<HTMLDivElement>(null);
@@ -58,7 +60,7 @@ export default function Projects({ items }: { items: Project[] }) {
       removeEventListener("resize", measure);
       tr.style.height = pn.style.top = "";
     };
-  }, [n, open]);
+  }, [ids, open]); // eslint-disable-line
 
   const goTo = (i: number, behavior: ScrollBehavior = reduced() ? "instant" : "smooth") => {
     const { step, top } = geo.current;

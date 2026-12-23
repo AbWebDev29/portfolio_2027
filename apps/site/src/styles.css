@@ -70,16 +70,6 @@ nav{position:sticky;top:12px;z-index:50;margin:12px auto 0;max-width:1160px;padd
 @keyframes wheel{to{transform:translateY(12px);opacity:0}}
 
 .strip{padding:50px 0 20px;overflow-x:clip}
-.orbit{--s:min(92vw,580px);--d:clamp(32px,8vw,48px);position:relative;width:var(--s);height:var(--s);margin:0 auto}
-.oring{position:absolute;inset:0;animation:spin var(--t) linear infinite;pointer-events:none}
-.oring::before{content:"";position:absolute;inset:calc(50% - var(--s)*var(--r));border:1px solid var(--line);border-radius:50%}
-.oslot{position:absolute;left:50%;top:50%;width:var(--d);height:var(--d);margin:calc(var(--d)/-2);transform:rotate(var(--a)) translateY(calc(var(--s)*var(--r)*-1)) rotate(calc(var(--a)*-1))}
-.oicon{width:100%;height:100%;display:grid;place-items:center;border-radius:50%;background:var(--chip-logo);border:2px solid transparent;animation:spin var(--t) linear infinite reverse;pointer-events:auto;transition:border-color .25s}
-.oicon img{width:62%;height:62%;object-fit:contain}.oicon:hover{border-color:var(--accent)}
-.oring.rev{animation-direction:reverse}.oring.rev .oicon{animation-direction:normal}
-.orbit:hover .oring,.orbit:hover .oicon{animation-play-state:paused}
-.ocore{position:absolute;inset:0;margin:auto;width:calc(var(--s)*.24);height:calc(var(--s)*.24);display:grid;place-items:center;text-align:center;font:800 clamp(13px,2.6vw,18px)/1.2 'Playfair Display',Georgia,serif;color:var(--navy);pointer-events:none}
-@keyframes spin{to{rotate:1turn}}
 .neo{background:var(--card);border-radius:28px;box-shadow:9px 9px 22px var(--sh2),-9px -9px 22px var(--sh1);padding:26px;border:1px solid transparent}
 .glass{background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:28px;padding:26px}
 .tilt{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .18s ease-out}
@@ -107,9 +97,6 @@ h2 em{font-style:italic;color:var(--accent)}
 .b-course .mqt>span{background:var(--sky);box-shadow:none}
 @media(max-width:600px){.b-course .mqa{display:none}}
 .b-main p{font-family:'Playfair Display',serif;font-size:clamp(18px,2.1vw,23px);line-height:1.6;margin:0}
-.chips{display:flex;flex-wrap:wrap;gap:9px}
-.chip{padding:7px 15px;border-radius:99px;font-size:13px;font-weight:700;background:var(--sky);color:var(--ink);transition:.25s}
-.chip:hover{transform:translateY(-3px) scale(1.05);background:var(--accent);color:var(--strong)}
 
 /* skills: blocks that fly in from the corners and assemble */
 #skills{overflow-x:clip}
@@ -147,8 +134,7 @@ h2 em{font-style:italic;color:var(--accent)}
 .tr.up .tdate,.tr.up .tart,.tr.up .ttext h3,.tr.up .ttext p,.tr.up .ttext li{opacity:1;transform:none}
 
 /* projects */
-#projects{background:var(--bg);padding:90px 0 110px}
-#projects{overflow-x:clip}
+#projects{background:var(--bg);padding:90px 0 110px;overflow-x:clip}
 .pstack{display:grid;grid-template-columns:minmax(0,1fr);--gap:28px}
 .pc{position:relative;transform-origin:center top}.pc__in{height:100%}
 .deck{padding-top:60px}

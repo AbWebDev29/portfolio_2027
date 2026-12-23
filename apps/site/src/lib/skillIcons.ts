@@ -1,7 +1,7 @@
 // Coloured logos from Devicon 2.18.0 (MIT); linux, cisco and githubcopilot from Simple Icons (CC0). See assets/logos/LICENSE.txt.
 const urls = import.meta.glob<string>("../assets/logos/*.svg", { eager: true, query: "?url", import: "default" });
 
-// Keys are lowercased skill names; skills without a logo are skipped by the orbit.
+// Keys are lowercased skill names; skills without a logo are left off the shelf.
 const FILES: Record<string, string> = {
   "java": "java",
   "c/c++": "cplusplus",

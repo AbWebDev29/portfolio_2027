@@ -38,7 +38,7 @@ export default function Timeline({ items }: { items: TimelineEntry[] }) {
     );
     root.current?.querySelectorAll("li.tr").forEach((el) => io.observe(el));
     return () => io.disconnect();
-  }, [items.length]);
+  }, [items.map((s) => s.id).join()]); // eslint-disable-line
 
   return (
     <ol className="tl" ref={root}>

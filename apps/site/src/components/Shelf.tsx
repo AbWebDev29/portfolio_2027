@@ -36,7 +36,7 @@ export default function Shelf({ groups }: { groups: SkillGroup[] }) {
     const lines = el.querySelectorAll<HTMLElement>(".srow");
     const update = () => {
       const stick = parseFloat(getComputedStyle(stage).top) || 0;
-      const span = el.offsetHeight - stage.offsetHeight;
+      const span = Math.max(1, el.offsetHeight - stage.offsetHeight); // 0 with a single row
       const p = Math.min(1, Math.max(0, (stick - el.getBoundingClientRect().top) / span)) * (lines.length - 1);
       const f = p % 1;
       const q = Math.floor(p) + f * f * (3 - 2 * f); // eases, so each row settles at the front
@@ -60,8 +60,8 @@ export default function Shelf({ groups }: { groups: SkillGroup[] }) {
   return (
     <div className={`shelf${flat ? " flat" : ""}`} ref={root} style={{ "--n": rows.length } as CSSProperties}>
       <div className="sstage">
-        {rows.map((row) => (
-          <ul className="srow" key={row.map((t) => t.name).join()}>
+        {rows.map((row, i) => (
+          <ul className="srow" key={i}>
             {row.map((t) => (
               <li key={t.group + t.name}>
                 <span className="stile"><img src={t.src} alt="" /></span>

@@ -12,5 +12,6 @@
    `insert into public.admins (user_id) select id from auth.users where email = 'YOUR_EMAIL';`
 4. `cp .env.example .env` and fill the URL + publishable key.
 5. `npm install`, then `npm run dev:site` (port 5173) and `npm run dev:admin` (port 5174).
-6. Deps use `latest`; after a working install run `npm ls --depth=0` and pin versions in each package.json.
+
+`seed.sql` inserts fresh rows, so run it once only. After pulling schema changes, re-run `schema.sql` (safe to repeat).
 # portfolio_2027
