@@ -10,9 +10,9 @@ export default function Marquee({ items, speed = 0.6, dir = 1, className = "" }:
     const node = el.current;
     if (!node) return;
     const sp = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : speed;
-    let raf = 0;
+    let raf = 0, hw = 1;
     const tick = () => {
-      const s = st.current, hw = node.scrollWidth / 2 || 1;
+      const s = st.current;
       s.pos += (s.hold ? 0 : sp * dir) + s.boost * 0.12;
       s.boost *= 0.88;
       if (s.pos >= hw) s.pos -= hw;
@@ -20,8 +20,15 @@ export default function Marquee({ items, speed = 0.6, dir = 1, className = "" }:
       node.scrollLeft = s.pos;
       raf = requestAnimationFrame(tick);
     };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    // Measured on resize, not per frame, and stopped while off screen.
+    const ro = new ResizeObserver(() => { hw = node.scrollWidth / 2 || 1; });
+    for (const half of node.children) ro.observe(half);
+    const io = new IntersectionObserver((es) => {
+      cancelAnimationFrame(raf);
+      if (es[es.length - 1].isIntersecting) raf = requestAnimationFrame(tick);
+    });
+    io.observe(node);
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); };
   }, [speed, dir, items.length]);
 
   return (

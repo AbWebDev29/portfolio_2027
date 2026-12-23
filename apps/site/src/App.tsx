@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
-import type { Content, TimelineKind } from "@portfolio/shared";
+import { useRef, type ReactNode } from "react";
+import type { Content, Profile, TimelineKind } from "@portfolio/shared";
 import { safeUrl, useReveal, useScrollProgress, useScrollSpy, useTyper } from "./lib/hooks";
 import { useContent } from "./lib/useContent";
 import ChipNav from "./components/ChipNav";
@@ -47,10 +47,37 @@ const LABEL: Record<string, string> = {
   leadership: "Leadership", projects: "Projects", certs: "Certifications", contact: "Contact",
 };
 
-function Page({ c }: { c: Content }) {
-  const p = c.profile;
+/** Owns the typing timer, so each typed letter re-renders the hero and not the whole page. */
+function Hero({ p }: { p: Profile | null }) {
   const roles = p?.roles ?? [];
   const role = useTyper(roles);
+  const gh = safeUrl(p?.github_url), li = safeUrl(p?.linkedin_url);
+  return (
+    <header className="hero" id="top">
+      <KineticRoles roles={roles} active={role.index} />
+      <div className="wrap hgrid seq">
+        {p?.open_to_text && <span className="badge"><b />{p.open_to_text}</span>}
+        <h1><span className="ln"><span>Hi, I’m</span></span> <span className="ln"><span><em>{p?.name || "Anvi Bansal"}</em></span></span></h1>
+        <p className="sr">{roles.join(", ")}</p>
+        <div className="role" aria-hidden="true">{role.text}</div>
+        {p?.hero_blurb && <p className="lead">{p.hero_blurb}</p>}
+        <div className="btns">
+          <a className="btn p" href="#projects">View projects →</a>
+          <a className="btn" href="#contact">Let’s talk</a>
+        </div>
+        <div className="socials">
+          {gh && <a href={gh} aria-label="GitHub" rel="noopener noreferrer">{Icon.github}</a>}
+          {li && <a href={li} aria-label="LinkedIn" rel="noopener noreferrer">{Icon.linkedin}</a>}
+          {p?.email && <a href={`mailto:${p.email}`} aria-label="Email">{Icon.mail}</a>}
+        </div>
+      </div>
+      <div className="scrollhint" aria-hidden="true"><i />Scroll</div>
+    </header>
+  );
+}
+
+function Page({ c }: { c: Content }) {
+  const p = c.profile;
   const kinds = (["education", "experience", "leadership"] as TimelineKind[]).filter((k) => c.timeline.some((t) => t.kind === k));
   const ids = [
     "about",
@@ -61,15 +88,14 @@ function Page({ c }: { c: Content }) {
     "contact",
   ];
   const active = useScrollSpy(ids);
-  const showTop = useScrollProgress();
+  const bar = useRef<HTMLDivElement>(null);
+  const showTop = useScrollProgress(bar);
   useReveal(c);
-
-  const gh = safeUrl(p?.github_url), li = safeUrl(p?.linkedin_url);
 
   return (
     <>
       <div className="grain" aria-hidden="true" />
-      <div className="bar" aria-hidden="true" />
+      <div className="bar" ref={bar} aria-hidden="true" />
 
       <nav>
         <div className="navin">
@@ -79,26 +105,7 @@ function Page({ c }: { c: Content }) {
         </div>
       </nav>
 
-      <header className="hero" id="top">
-        <KineticRoles roles={roles} active={role.index} />
-        <div className="wrap hgrid seq">
-          {p?.open_to_text && <span className="badge"><b />{p.open_to_text}</span>}
-          <h1><span className="ln"><span>Hi, I’m</span></span> <span className="ln"><span><em>{p?.name || "Anvi Bansal"}</em></span></span></h1>
-          <p className="sr">{roles.join(", ")}</p>
-          <div className="role" aria-hidden="true">{role.text}</div>
-          {p?.hero_blurb && <p className="lead">{p.hero_blurb}</p>}
-          <div className="btns">
-            <a className="btn p" href="#projects">View projects →</a>
-            <a className="btn" href="#contact">Let’s talk</a>
-          </div>
-          <div className="socials">
-            {gh && <a href={gh} aria-label="GitHub" rel="noopener noreferrer">{Icon.github}</a>}
-            {li && <a href={li} aria-label="LinkedIn" rel="noopener noreferrer">{Icon.linkedin}</a>}
-            {p?.email && <a href={`mailto:${p.email}`} aria-label="Email">{Icon.mail}</a>}
-          </div>
-        </div>
-        <div className="scrollhint" aria-hidden="true"><i />Scroll</div>
-      </header>
+      <Hero p={p} />
 
       <section id="skills-strip" className="strip">
         <Shelf groups={c.skillGroups} />

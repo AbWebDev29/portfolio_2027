@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type RefObject } from "react";
 
 export const clamp = (n: number, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, n));
 export const safeUrl = (u: string | null | undefined) => (u && /^https?:\/\//i.test(u) ? u : null);
@@ -50,20 +50,20 @@ export function useScrollSpy(ids: string[]) {
   return active;
 }
 
-/** Sets --prog on <html> (0..1 page progress); returns whether to show back-to-top. */
-export function useScrollProgress() {
+/** Sets --prog (0..1 page progress) on the bar only, since a variable on <html> restyles the whole page; returns whether to show back-to-top. */
+export function useScrollProgress(bar: RefObject<HTMLElement | null>) {
   const [showTop, setShowTop] = useState(false);
   useEffect(() => {
     const on = () => {
       const root = document.documentElement;
-      root.style.setProperty("--prog", String(scrollY / Math.max(1, root.scrollHeight - innerHeight)));
+      bar.current?.style.setProperty("--prog", String(scrollY / Math.max(1, root.scrollHeight - innerHeight)));
       setShowTop(scrollY > 700);
     };
     on();
     addEventListener("scroll", on, { passive: true });
     addEventListener("resize", on);
     return () => { removeEventListener("scroll", on); removeEventListener("resize", on); };
-  }, []);
+  }, [bar]);
   return showTop;
 }
 

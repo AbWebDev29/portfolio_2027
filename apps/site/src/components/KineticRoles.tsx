@@ -1,9 +1,9 @@
-import type { CSSProperties } from "react";
+import { memo, type CSSProperties } from "react";
 
 const MIN_ROWS = 6;
 
 /** Decorative rows of oversized role names behind the hero; the row matching `active` lights up. */
-export default function KineticRoles({ roles, active }: { roles: string[]; active: number }) {
+function KineticRoles({ roles, active }: { roles: string[]; active: number }) {
   if (!roles.length) return null;
   return (
     <div className="krows" aria-hidden="true">
@@ -20,3 +20,5 @@ export default function KineticRoles({ roles, active }: { roles: string[]; activ
     </div>
   );
 }
+
+export default memo(KineticRoles);
